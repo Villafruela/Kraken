@@ -17,6 +17,18 @@
     NATIVE.postMessage({ cmd: 'analyzeAudio', files: ['audio/test.wav'] });
     await wait(5000);
     log('audio-ok');
+    // bibliothèque audio partagée (1.2.0) : liste, ajout « lib: », dédoublonnage
+    NATIVE.postMessage({ cmd: 'audioLib', path: KTMP + '/lib' });
+    window.onAudioLib = d => log('lib:' + JSON.stringify(d.groups.map(g => [g.kind, g.rel, g.files])));
+    NATIVE.postMessage({ cmd: 'listAudioLib' });
+    window.addAudioRefs = (t, refs) => log('libadd:' + t + ':' + JSON.stringify(refs.map(r => [r.file, Math.round(r.dur)])));
+    NATIVE.postMessage({ cmd: 'addLibFiles', target: 'pl:x', files: ['Musique/a.wav', 'absent.wav'] });
+    window.onAudioLibDedup = (m, n) => log('dedup:' + JSON.stringify(m) + ' n=' + n);
+    NATIVE.postMessage({ cmd: 'dedupAudioLib', files: ['audio/test.wav'] });
+    // orientation d'une carte (rotation 90°)
+    window.onImageOriented = (k, name, w, h) => log('orient:' + k + ':' + name + ':' + w + 'x' + h);
+    NATIVE.postMessage({ cmd: 'orientImage', src: 'carte.png', m: [0, -1, 1, 0], key: 'k1' });
+    await wait(3000);
     // enregistrement : rangement « Nom/Nom.json », médias nommés, notes du joueur
     filePath = KTMP + '/Plan.json'; updateDocState(); saveBoard(false, true);
     await wait(2000);

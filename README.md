@@ -41,7 +41,7 @@ et ne voient que ce que vous décidez de leur dévoiler.
 <h3>🗺️ Un tableau infini</h3>
 Blocs Markdown, images, formes, PDF, vidéos, tableurs et frises chronologiques posés librement
 et <b>reliés par des connecteurs courbes</b> (8 nœuds par bloc). Plusieurs <b>onglets</b> par tableau,
-annulation par onglet ; même un tableau de plusieurs centaines de blocs reste fluide :
+annulation par onglet, grille magnétique ; même un tableau de plusieurs centaines de blocs reste fluide :
 seuls les blocs visibles sont dessinés.
 
 </td>
@@ -61,7 +61,8 @@ personnage et son pion à la séance suivante. Rien ne passe par Internet.
 Grille réglable au pixel pour coller à la carte dessinée, <b>pions des joueurs</b> déplacés
 case par case, <b>PNJ</b> rangés en dossiers et posés en autant d'exemplaires que nécessaire.
 Brouillard en rectangles, ellipses ou lignes brisées : une zone n'apparaît aux joueurs
-qu'une fois déverrouillée <i>et</i> atteinte par un pion.
+qu'une fois déverrouillée <i>et</i> atteinte par un pion. <b>Rotation à 90° et miroirs</b> de la carte,
+grille, pions et brouillard compris.
 
 </td>
 <td valign="top">
@@ -78,7 +79,8 @@ et votre position.
 
 <h3>🎵 Ambiance sonore et captures</h3>
 Playlists de <b>musique</b> et listes de <b>bruitages</b> à déclencher pendant la partie,
-directement depuis la barre latérale. <b>Capturez une zone de l'écran</b>
+directement depuis la barre latérale, avec volume normalisé. Une <b>bibliothèque audio partagée</b>
+sert à tous les tableaux sans dupliquer les fichiers (playlists <code>.m3u</code> reconnues). <b>Capturez une zone de l'écran</b>
 (<kbd>Ctrl</kbd> <kbd>⇧</kbd> <kbd>X</kbd>) pour l'ajouter aussitôt au tableau.
 
 </td>
@@ -119,11 +121,11 @@ vérifiez son empreinte (<a href="#empreintes-sha-256">ci-dessous</a>), puis :
 
 | Système | Fichier | Installation |
 |---|---|---|
-| Debian, Ubuntu, Mint (x86_64) | `Kraken_1.1.0_amd64.deb` | `sudo apt install ./Kraken_1.1.0_amd64.deb` |
-| Fedora, openSUSE (x86_64) | `Kraken-1.1.0-1.x86_64.rpm` | `sudo dnf install ./Kraken-1.1.0-1.x86_64.rpm` |
-| Debian, Ubuntu (ARM64) | `Kraken_1.1.0_arm64.deb` | `sudo apt install ./Kraken_1.1.0_arm64.deb` |
-| Fedora (ARM64) | `Kraken-1.1.0-1.aarch64.rpm` | `sudo dnf install ./Kraken-1.1.0-1.aarch64.rpm` |
-| Toute distribution (ARM64) | `Kraken_1.1.0_aarch64.AppImage` | `chmod +x Kraken_1.1.0_aarch64.AppImage && ./Kraken_1.1.0_aarch64.AppImage` |
+| Debian, Ubuntu, Mint (x86_64) | `Kraken_1.2.0_amd64.deb` | `sudo apt install ./Kraken_1.2.0_amd64.deb` |
+| Fedora, openSUSE (x86_64) | `Kraken-1.2.0-1.x86_64.rpm` | `sudo dnf install ./Kraken-1.2.0-1.x86_64.rpm` |
+| Debian, Ubuntu (ARM64) | `Kraken_1.2.0_arm64.deb` | `sudo apt install ./Kraken_1.2.0_arm64.deb` |
+| Fedora (ARM64) | `Kraken-1.2.0-1.aarch64.rpm` | `sudo dnf install ./Kraken-1.2.0-1.aarch64.rpm` |
+| Toute distribution (ARM64) | `Kraken_1.2.0_aarch64.AppImage` | `chmod +x Kraken_1.2.0_aarch64.AppImage && ./Kraken_1.2.0_aarch64.AppImage` |
 
 Paquets compilés sur Ubuntu 22.04 (glibc 2.35) : ils fonctionnent sur Ubuntu 22.04+, Debian 12,
 Fedora 36+, Mint 21 et suivantes.
@@ -155,18 +157,18 @@ Pour certifier que le fichier téléchargé est bien celui publié ici, comparez
 
 | Fichier | Architecture | SHA-256 |
 |---|---|---|
-| `Kraken_1.1.0_amd64.deb` | x86_64 | `6b247571a125d752ebab030deee20d239081c2ed06f3c2d98df729b05dc4cd2b` |
-| `Kraken-1.1.0-1.x86_64.rpm` | x86_64 | `0e8dd080ba79e5164d60d00db64423982713db4b66a39c8b0412cff4a6f74c2f` |
-| `Kraken_1.1.0_aarch64.AppImage` | ARM64 | `20a7768c4f6e43b70bdf2f465b961ca566ed0be3926cabb9b90c434250b05bea` |
-| `Kraken_1.1.0_arm64.deb` | ARM64 | `eb433f375c9585ea8cd9dc3f08f9feb19185e4bbeb12c578fccc2dacbc236410` |
-| `Kraken-1.1.0-1.aarch64.rpm` | ARM64 | `c30d96fbaa2a0f7dc4f40291c1a2a5f3e92b89db12e448f4b8923b1fad6de7e0` |
+| `Kraken_1.2.0_amd64.deb` | x86_64 | `72dfe5937b9f51db94d85cdf5b2e72d1e9ddf196d236eec104df249888987822` |
+| `Kraken-1.2.0-1.x86_64.rpm` | x86_64 | `9bc3ed84c7b85663371c6d298387325e704c84b73b8c3bf620c27ee6d7c6e0c4` |
+| `Kraken_1.2.0_aarch64.AppImage` | ARM64 | `4736ec6b3403bb36bbf7537f13e2bb8ddca24d3672bf4c6b255e7c2b2b760fda` |
+| `Kraken_1.2.0_arm64.deb` | ARM64 | `5fd5899a58291993b97ecfb96fb0a7040ec1a298605ad70ea939d600e62b0966` |
+| `Kraken-1.2.0-1.aarch64.rpm` | ARM64 | `0f5d8aa1af9ef21bbbdf9645d19da26299602db5c165be9c8fe6a6173c56fc03` |
 
 Exécutable installé par le paquet .deb (pour vérifier une installation existante) :
 
 | Architecture | Exécutable | SHA-256 |
 |---|---|---|
-| x86_64 | `/usr/bin/kraken` | `4cae233f3ec72616b9535a3fc17676628ade3221e44ecd409f42cc294bcb9792` |
-| ARM64 | `/usr/bin/kraken` | `8f1a6a1cb4219c36f7e83fdbd1b237989db798177e62fbffeb94f3a22a7c43c4` |
+| x86_64 | `/usr/bin/kraken` | `f248ebd8cb252aae82c44b91bad6051f17caa46ea5b25e6f4dad382744b06d49` |
+| ARM64 | `/usr/bin/kraken` | `ce7f2e0a6c7f0a69c5e4013b6eeee8e6adb6b5ef1c9af02effea8e889c976e46` |
 
 <!-- EMPREINTES:FIN -->
 
@@ -184,7 +186,7 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 | Nouveau bloc Markdown | double-clic dans le vide |
 | Éditer un texte ou une étiquette | double-clic |
 | Déplacer la vue | <kbd>Espace</kbd> + glisser, ou clic droit |
-| Zoomer | <kbd>Ctrl</kbd> + molette |
+| Zoomer | molette de la souris, ou <kbd>Ctrl</kbd> + molette (pavé tactile : pincer) |
 | Ajouter une image | glisser-déposer ou coller |
 | Enregistrer | <kbd>Ctrl</kbd> <kbd>S</kbd> |
 

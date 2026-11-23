@@ -108,10 +108,13 @@ pub fn pick_image(app: &AppHandle, key: String) {
 pub fn import_audio(app: &AppHandle, target: String, link: bool) {
     let c = core(app);
     let title = if target.starts_with("pl:") { "Ajouter des morceaux à la playlist" } else if target.starts_with("pad:") { "Choisir le bruitage du pad" } else { "Charger des bruitages dans les pads" };
-    app.dialog().file().set_title(c.l(title)).add_filter("Audio", &AUDIO_EXT)
-        .pick_files(move |ps| {
+    let mut d = app.dialog().file().set_title(c.l(title)).add_filter("Audio", &AUDIO_EXT);
+    if let Some(b) = c.audio_lib.lock().unwrap().clone() { d = d.set_directory(b); }
+    d.pick_files(move |ps| {
             let mut refs: Vec<Value> = vec![]; let mut failed = vec![];
             for src in ps.unwrap_or_default().into_iter().filter_map(fp) {
+                // dans la bibliothèque partagée : jamais copié, lié de façon portable
+                if let Some(r) = c.lib_ref(&src) { refs.push(json!({ "file": r, "title": stem_of(&src), "dur": 0 })); continue; }
                 if link { refs.push(json!({ "file": format!("ext:{}", src.to_string_lossy()), "title": stem_of(&src), "dur": 0 })); continue; }
                 let taken: Vec<String> = refs.iter().filter_map(|r| r["file"].as_str().map(String::from)).collect();
                 let name = c.new_audio_name(&stem_of(&src), &ext_of(&src, "mp3"), &taken);
@@ -123,6 +126,117 @@ pub fn import_audio(app: &AppHandle, target: String, link: bool) {
             if !refs.is_empty() { c.js(&format!("__krakenAddAudio({}, {})", js_str(&target), js_json(&Value::Array(refs)))); }
             if !failed.is_empty() { c.toast(&c.lv("Import impossible : {fichiers}", &[("fichiers", failed.join(", "))])); }
         });
+}
+
+// ---------- bibliothèque audio partagée (Réglages › Audio) ----------
+// Un dossier commun à tous les tableaux : un morceau qui s'y trouve est référencé « lib:<chemin relatif> » et n'est
+// jamais copié dans le dossier d'un tableau. Relatif : la bibliothèque peut changer de place, il suffit de la désigner à nouveau.
+
+const LIB_EXT: [&str; 11] = ["mp3", "m4a", "aac", "wav", "aif", "aiff", "flac", "ogg", "oga", "opus", "caf"];
+
+pub fn pick_audio_lib(app: &AppHandle) {
+    let c = core(app);
+    let mut d = app.dialog().file().set_title(c.l("Bibliothèque audio partagée"));
+    if let Some(b) = c.audio_lib.lock().unwrap().clone() { d = d.set_directory(b); }
+    d.pick_folder(move |p| { if let Some(p) = p.and_then(fp) { c.js(&format!("onAudioLibPicked({})", js_str(&p.to_string_lossy()))); } });
+}
+
+fn hidden(p: &Path) -> bool { p.file_name().map(|n| n.to_string_lossy().starts_with('.')).unwrap_or(true) }
+
+/// Fichiers de la bibliothèque (récursif, fichiers cachés exclus) : (chemin relatif, chemin), triés
+fn lib_walk(root: &Path, exts: &[&str]) -> Vec<(String, PathBuf)> {
+    fn go(dir: &Path, root: &Path, exts: &[&str], out: &mut Vec<(String, PathBuf)>, depth: usize) {
+        let Ok(rd) = fs::read_dir(dir) else { return };
+        for e in rd.flatten() {
+            let p = e.path();
+            if hidden(&p) { continue; }
+            if p.is_dir() { if depth > 0 { go(&p, root, exts, out, depth - 1); } continue; }
+            if exts.contains(&ext_of(&p, "").as_str()) {
+                if let Ok(r) = p.strip_prefix(root) { out.push((r.to_string_lossy().to_string(), p.clone())); }
+            }
+        }
+    }
+    let root = canon(root);
+    let mut out = vec![];
+    go(&root, &root, exts, &mut out, 12);
+    out.sort_by_key(|(r, _)| r.to_lowercase());
+    out
+}
+
+/// Contenu de la bibliothèque : un groupe par dossier contenant des fichiers audio, plus les playlists .m3u/.m3u8
+/// -> onAudioLib({ root, groups: [{ name, rel, kind: "dir"|"m3u", files: [rel] }] }) ; root vide si pas de bibliothèque
+pub fn list_audio_lib(c: &CoreRef) {
+    let Some(base) = c.audio_lib.lock().unwrap().clone() else { c.js("onAudioLib({\"root\":\"\",\"groups\":[]})"); return };
+    let c = c.clone();
+    std::thread::spawn(move || {
+        let root = base.to_string_lossy().to_string();
+        if !base.is_dir() { c.js(&format!("onAudioLib({})", js_json(&json!({ "root": root, "missing": true, "groups": [] })))); return; }
+        let mut groups: Vec<Value> = vec![];
+        let mut order: Vec<String> = vec![]; let mut by_dir: std::collections::HashMap<String, Vec<String>> = Default::default();
+        for (rel, _) in lib_walk(&base, &LIB_EXT) {
+            let dir = Path::new(&rel).parent().map(|d| d.to_string_lossy().to_string()).unwrap_or_default();
+            if !by_dir.contains_key(&dir) { order.push(dir.clone()); }
+            by_dir.entry(dir).or_default().push(rel);
+        }
+        for d in order {
+            let name = Path::new(&d).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            groups.push(json!({ "name": name, "rel": d, "kind": "dir", "files": by_dir.remove(&d).unwrap_or_default() }));
+        }
+        // playlists : lignes = chemins (relatifs au fichier .m3u ou absolus), gardés s'ils sont dans la bibliothèque
+        for (rel, u) in lib_walk(&base, &["m3u", "m3u8"]) {
+            let Ok(bytes) = fs::read(&u) else { continue };
+            let text = String::from_utf8(bytes.clone()).unwrap_or_else(|_| bytes.iter().map(|&b| b as char).collect());
+            let mut files = vec![];
+            for line in text.lines() {
+                let l = line.trim();
+                if l.is_empty() || l.starts_with('#') || l.contains("://") { continue; }
+                let f = if l.starts_with('/') { PathBuf::from(l) } else { u.parent().unwrap_or(Path::new("/")).join(l) };
+                if f.is_file() { if let Some(r) = c.lib_ref(&f) { files.push(r[4..].to_string()); } }
+            }
+            if !files.is_empty() { groups.push(json!({ "name": stem_of(&u), "rel": rel, "kind": "m3u", "files": files })); }
+        }
+        c.js(&format!("onAudioLib({})", js_json(&json!({ "root": root, "groups": groups }))));
+    });
+}
+
+/// Ajoute des fichiers de la bibliothèque (chemins relatifs) à une cible de la page (« pl:<id> », « bank:<n> »)
+pub fn add_lib_files(c: &CoreRef, target: String, files: Vec<String>) {
+    let mut refs: Vec<Value> = vec![]; let mut missing = 0;
+    for rel in files {
+        let r = format!("lib:{rel}");
+        match c.lib_file(&r) { Some(u) => refs.push(json!({ "file": r, "title": stem_of(&u), "dur": 0 })), None => missing += 1 }
+    }
+    // durées mesurées par la page (shim) avant addAudioRefs
+    if !refs.is_empty() { c.js(&format!("__krakenAddAudio({}, {})", js_str(&target), js_json(&Value::Array(refs)))); }
+    if missing > 0 { c.toast(&c.lv("{n} fichier(s) introuvable(s) dans la bibliothèque", &[("n", missing.to_string())])); }
+}
+
+fn same_content(a: &Path, b: &Path) -> bool {
+    let (Ok(mut fa), Ok(mut fb)) = (fs::File::open(a), fs::File::open(b)) else { return false };
+    let (mut ba, mut bb) = (vec![0u8; 1 << 16], vec![0u8; 1 << 16]);
+    loop {
+        let (Ok(na), Ok(nb)) = (fa.read(&mut ba), fb.read(&mut bb)) else { return false };
+        if na != nb || ba[..na] != bb[..nb] { return false; }
+        if na == 0 { return true; }
+    }
+}
+
+/// Dédoublonnage : fichier du tableau identique octet pour octet à un fichier de la bibliothèque -> sa référence « lib: »
+/// -> onAudioLibDedup({ ancien: "lib:…" }, n fichiers examinés)
+pub fn dedup_audio_lib(c: &CoreRef, names: Vec<String>) {
+    let Some(base) = c.audio_lib.lock().unwrap().clone() else { return };
+    let todo: Vec<(String, PathBuf)> = names.into_iter().filter(|n| !n.starts_with("lib:")).filter_map(|n| c.locate_asset(&n).map(|u| (n, u))).collect();
+    let c = c.clone();
+    std::thread::spawn(move || {
+        let mut by_size: std::collections::HashMap<u64, Vec<(String, PathBuf)>> = Default::default();
+        for (rel, u) in lib_walk(&base, &LIB_EXT) { if let Ok(m) = fs::metadata(&u) { by_size.entry(m.len()).or_default().push((rel, u)); } }
+        let mut map = serde_json::Map::new();
+        for (name, src) in &todo {
+            let Some(cands) = fs::metadata(src).ok().and_then(|m| by_size.get(&m.len())) else { continue };
+            if let Some((rel, _)) = cands.iter().find(|(_, u)| same_content(u, src)) { map.insert(name.clone(), Value::String(format!("lib:{rel}"))); }
+        }
+        c.js(&format!("onAudioLibDedup({}, {})", js_json(&Value::Object(map)), todo.len()));
+    });
 }
 
 /// Anciens fichiers audio nommés par Kraken (« audio/1a2b3c4d.mp3 ») : copiés sous le nom du morceau

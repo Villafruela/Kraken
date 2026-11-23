@@ -123,6 +123,11 @@ fn kraken(app: AppHandle, msg: Value) {
         "openPdf" => media::open_pdf(&c, &s(&msg, "file"), msg["page"].as_i64().unwrap_or(1)),
         "importAudio" => media::import_audio(&app, s(&msg, "target"), msg["link"].as_bool().unwrap_or(false)),
         "renameAudio" => media::rename_audio(&c, msg["items"].as_array().map(|a| a.as_slice()).unwrap_or(&[])),
+        "audioLib" => { let p = s(&msg, "path"); *c.audio_lib.lock().unwrap() = (!p.is_empty()).then(|| PathBuf::from(p)); }
+        "pickAudioLib" => media::pick_audio_lib(&app),
+        "listAudioLib" => media::list_audio_lib(&c),
+        "addLibFiles" => media::add_lib_files(&c, s(&msg, "target"), strs(&msg, "files")),
+        "dedupAudioLib" => media::dedup_audio_lib(&c, strs(&msg, "files")),
         "pickAudioTarget" => media::pick_audio_target(&app),
         "writeAudioTarget" => media::write_audio_target(&c, &msg),
         "openUrl" => { let u = s(&msg, "url"); if u.starts_with("http://") || u.starts_with("https://") || u.starts_with("mailto:") { media::xdg_open(&u); } }

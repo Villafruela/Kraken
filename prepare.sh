@@ -26,7 +26,8 @@ for f in sorted(os.listdir(d)):
         st[k] = v
     json.dump(o, open(p, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 PY
-rm -rf web && mv web.new web
+# mise à jour sur place (pas de rm + mv : Nextcloud rejouait la suppression de web/ après coup et le vidait)
+mkdir -p web && rsync -a --delete --exclude .DS_Store web.new/ web/ && rm -rf web.new
 if [ ! -f src-tauri/icons/icon.png ] || [ "$SRC/Kraken.app/Contents/Resources/Kraken.icns" -nt src-tauri/icons/icon.png ]; then
   ICNS="$SRC/Kraken.app/Contents/Resources/Kraken.icns"
   sips -s format png "$ICNS" --out src-tauri/icons/icon-src.png >/dev/null

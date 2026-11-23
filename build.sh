@@ -20,7 +20,7 @@ for arch in $ARCHS; do
     -v "kraken-cargo-$arch:/root/.cargo/registry" \
     -v "kraken-target-$arch:/src/src-tauri/target" \
     -w /src "$img" \
-    bash -c 'tauri build --bundles deb,rpm 2>&1 | tail -40; mkdir -p /src/dist-out; rm -rf /src/dist-out/*; cp src-tauri/target/release/bundle/deb/*.deb src-tauri/target/release/bundle/rpm/*.rpm /src/dist-out/; (tauri build --bundles appimage > /src/appimage.log 2>&1 && cp src-tauri/target/release/bundle/appimage/*.AppImage /src/dist-out/) || echo "AppImage non produite (normal sous émulation) : voir appimage.log"; cp src-tauri/target/release/kraken /src/dist-out/kraken-bin; ls -la /src/dist-out'
+    bash -c 'rm -rf src-tauri/target/release/bundle; tauri build --bundles deb,rpm 2>&1 | tail -40; mkdir -p /src/dist-out; rm -rf /src/dist-out/*; cp src-tauri/target/release/bundle/deb/*.deb src-tauri/target/release/bundle/rpm/*.rpm /src/dist-out/; (tauri build --bundles appimage > /src/appimage.log 2>&1 && cp src-tauri/target/release/bundle/appimage/*.AppImage /src/dist-out/) || echo "AppImage non produite (normal sous émulation) : voir appimage.log"; cp src-tauri/target/release/kraken /src/dist-out/kraken-bin; ls -la /src/dist-out'
   mkdir -p "dist/$arch"
   rm -f "dist/$arch"/*
   cp "$WORK/src/dist-out/"* "dist/$arch/"

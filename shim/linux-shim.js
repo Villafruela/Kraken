@@ -143,6 +143,48 @@
     if (window.addAudioRefs) window.addAudioRefs(target, refs);
   };
 
+  /* ---------- orientation d'une carte (rotation 90°, miroirs) ---------- */
+  // Comme la version macOS : nouvelle image = image d'origine transformée par m = [m00, m01, m10, m11]
+  // (coordonnées image centrées, y vers le bas), toujours refaite depuis l'original -> onImageOriented(clé, nom, l, h).
+  // Le nom dépend de l'original et de la transformation : deux cartes identiques partagent le même fichier.
+  async function orientImage(b){
+    const key = b.key || '', m = (b.m || []).map(Number), fail = () => window.onImageOriented && window.onImageOriented(key, null);
+    try {
+      if (m.length !== 4 || !b.src) return fail();
+      const blob = await (await fetch(src(b.src))).blob();
+      const img = await createImageBitmap(blob);
+      const w0 = img.width, h0 = img.height, swap = m[0] === 0, cw = swap ? h0 : w0, ch = swap ? w0 : h0;
+      const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+      g.setTransform(m[0], m[2], m[1], m[3], cw / 2, ch / 2);
+      g.drawImage(img, -w0 / 2, -h0 / 2);
+      const jpg = /\.jpe?g$/i.test(b.src), type = jpg ? 'image/jpeg' : 'image/png';
+      const out = await new Promise(res => cv.toBlob(res, type, 0.92));
+      if (!out) return fail();
+      const data = await new Promise(res => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.readAsDataURL(out); });
+      const base = b.src.split('/').pop().replace(/\.[^.]*$/, '').replace(/_orient(_[a-z0-9]+)?$/, '');
+      const code = m.map(v => v < 0 ? 'm' : v > 0 ? 'p' : 'z').join('');
+      const name = base + '_orient_' + code + (jpg ? '.jpg' : '.png');
+      await invoke('kraken', { msg: { cmd: 'putAsset', name, data, base64: true } });
+      if (window.onImageOriented) window.onImageOriented(key, name, cw, ch);
+    } catch(e){ console.error('orientImage', e); fail(); }
+  }
+
+  /* ---------- molette de souris = zoom du tableau ---------- */
+  // Comme la version macOS : quand la page signale que le pointeur est sur le tableau (cmd « wheelZone »), un cran de
+  // molette classique zoome (wheelZoom) au lieu de faire défiler. Pavé tactile (défilement fin, souvent en x et y) : inchangé.
+  // Maj, Ctrl, Alt, ⌘ + molette : laissés à la page.
+  let wheelZone = false;
+  window.addEventListener('wheel', e => {
+    if (!wheelZone || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || e.deltaX !== 0 || !e.deltaY) return;
+    const line = e.deltaMode === 1, px = e.deltaMode === 0;
+    if (!line && !(px && Math.abs(e.deltaY) >= 40)) return;          // petits pas : pavé tactile
+    if (!window.wheelZoom) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const notches = line ? e.deltaY / 3 : e.deltaY / 53;               // WebKitGTK : ~53 px par cran
+    window.wheelZoom(-Math.max(-6, Math.min(6, notches)), e.clientX, e.clientY);
+  }, { capture: true, passive: false });
+
   /* ---------- pont ---------- */
   window.webkit = window.webkit || {};
   window.webkit.messageHandlers = window.webkit.messageHandlers || {};
@@ -151,6 +193,8 @@
       if (!m || typeof m !== 'object') return;
       if (m.cmd === 'audio'){ audio(m); return; }
       if (m.cmd === 'analyzeAudio'){ analyzeAudio(m.files); return; }
+      if (m.cmd === 'orientImage'){ orientImage(m); return; }
+      if (m.cmd === 'wheelZone'){ wheelZone = !!m.on; return; }
       send(m);
     }
   };

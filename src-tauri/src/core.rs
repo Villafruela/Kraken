@@ -24,6 +24,8 @@ pub struct Core {
     /// « audio/Titre.mp3 » -> « audio/musique/<playlist>/Titre.mp3 » (envoyé par la page)
     pub audio_layout: Mutex<HashMap<String, String>>,
     pub ui_lang: Mutex<String>,
+    /// bibliothèque audio partagée entre tableaux (Réglages › Audio) : morceaux référencés « lib:<chemin relatif> »
+    pub audio_lib: Mutex<Option<PathBuf>>,
     /// code -> { texte français -> traduction } ; langues [code, nom, locale]
     pub i18n: HashMap<String, HashMap<String, String>>,
     pub i18n_langs: Vec<[String; 3]>,
@@ -85,6 +87,7 @@ impl Core {
             thumbs: Mutex::new(HashMap::new()),
             audio_layout: Mutex::new(HashMap::new()),
             ui_lang: Mutex::new(lang),
+            audio_lib: Mutex::new(None),
             i18n,
             i18n_langs,
         }
@@ -196,6 +199,8 @@ impl Core {
     pub fn locate_asset(&self, name: &str) -> Option<PathBuf> {
         // fichier audio lié (resté à sa place) : « ext:<chemin absolu> »
         if let Some(p) = name.strip_prefix("ext:") { let u = PathBuf::from(p); return u.is_file().then_some(u); }
+        // morceau de la bibliothèque partagée : « lib:<chemin relatif> »
+        if name.starts_with("lib:") { return self.lib_file(name); }
         let clean = self.asset_rel(name);
         let last = name.rsplit('/').next().unwrap_or("").to_string();
         if last.is_empty() || last.starts_with('.') || name.split('/').any(|p| p == "..") { return None; }
@@ -211,6 +216,21 @@ impl Core {
             if is_audio { if let Some(u) = find_file(&dir.join("audio"), &last, 4) { return Some(u); } }
         }
         None
+    }
+
+    /// « lib:<rel> » -> fichier de la bibliothèque (None si pas de bibliothèque, chemin hors bibliothèque ou fichier absent)
+    pub fn lib_file(&self, r: &str) -> Option<PathBuf> {
+        let base = self.audio_lib.lock().unwrap().clone()?;
+        let rel = r.strip_prefix("lib:")?;
+        if rel.is_empty() || rel.starts_with('/') || rel.split('/').any(|p| p.is_empty() || p == "." || p == "..") { return None; }
+        let u = base.join(rel);
+        u.is_file().then_some(u)
+    }
+    /// Fichier situé dans la bibliothèque -> « lib:<rel> », sinon None
+    pub fn lib_ref(&self, p: &Path) -> Option<String> {
+        let base = canon(&self.audio_lib.lock().unwrap().clone()?);
+        let rel = canon(p).strip_prefix(&base).ok()?.to_string_lossy().to_string();
+        (!rel.is_empty()).then(|| format!("lib:{rel}"))
     }
 
     pub fn new_asset_url(&self, name: &str) -> std::io::Result<PathBuf> {

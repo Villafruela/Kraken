@@ -8,6 +8,9 @@ docker run --rm --platform "linux/$arch" -v "$PWD:/k" -w /k "kraken-linux-build:
   export HOME=/tmp/home KTMP=/tmp/kt; mkdir -p $HOME $KTMP/audio
   mkdir -p $HOME/.local/share/Kraken-selftest/session-assets/audio
   ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=4" -ar 44100 $HOME/.local/share/Kraken-selftest/session-assets/audio/test.wav
+  mkdir -p $KTMP/lib/Musique && cp $HOME/.local/share/Kraken-selftest/session-assets/audio/test.wav $KTMP/lib/Musique/a.wav
+  printf "Musique/a.wav\n" > $KTMP/lib/liste.m3u
+  ffmpeg -loglevel error -f lavfi -i "color=red:s=40x20" -frames:v 1 $HOME/.local/share/Kraken-selftest/session-assets/carte.png
   printf "window.KTMP=%s;\n" "\"$KTMP\"" > /tmp/st.js; cat test/selftest.js >> /tmp/st.js
   export KRAKEN_SELFTEST=/tmp/st.js KRAKEN_SUPPORT=Kraken-selftest WEBKIT_DISABLE_COMPOSITING_MODE=1
   (timeout 90 dbus-run-session -- xvfb-run -a -s "-screen 0 1440x900x24" dist/'$arch'/kraken-bin > /tmp/app.log 2>&1 || true) &
