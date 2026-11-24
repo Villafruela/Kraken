@@ -1,0 +1,34 @@
+[package]
+name = "kraken"
+version = "1.2.0"
+description = "Kraken — tableau de jeu de rôle (version Linux)"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-clipboard-manager = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+trash = "5"
+if-addrs = "0.13"
+imagesize = "0.13"
+dirs = "5"
+rand = "0.8"
+percent-encoding = "2"
+mime_guess = "2"
+include_dir = "0.7"
+ashpd = { version = "0.9", default-features = false, features = ["tokio"] }
+url = "2"
+deunicode = "1"
+unicode-normalization = "0.1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
