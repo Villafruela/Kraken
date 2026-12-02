@@ -366,10 +366,17 @@ button{font:inherit;color:inherit}
 .item > .eye{top:0;right:calc(-34px*var(--inv))}
 .item > .eye.pinb{top:0}
 .item > .eye.pinb.second{top:calc(30px*var(--inv));right:calc(-34px*var(--inv))}
+/* pions des joueurs figés (cartes) : troisième bouton, sous le cadenas */
+.item > .eye.tokb{top:calc(60px*var(--inv));right:calc(-34px*var(--inv))}
+.eye.tokb{opacity:0}
+.item:hover .eye.tokb,.eye.tokb.on,.eye.tokb:focus-visible{opacity:1}
+.eye.tokb.on{background:#c0392b;border-color:#c0392b;color:#fff}
+.eye.tokb.on:hover{color:#fff;filter:brightness(1.1)}
+.item.grouped > .eye.tokb{top:0}
 .item > .eye::before{content:'';position:absolute;top:0;bottom:0;left:calc(-10px*var(--inv));width:calc(10px*var(--inv))}
 .gframe > .eye.eye{top:calc(30px*var(--slot,0)*var(--inv));right:calc(-34px*var(--inv))}
 .gframe > .eye[hidden]{display:none}
-.item.grouped > .eye:not(.pinb){display:none}
+.item.grouped > .eye:not(.pinb):not(.tokb){display:none}
 .gframe > .eye.geye.part{background:color-mix(in srgb,var(--accent) 35%,var(--chrome));color:#fff;border-color:var(--accent);opacity:1}
 .gframe > .eye::before{content:'';position:absolute;top:0;bottom:0;left:calc(-10px*var(--inv));width:calc(10px*var(--inv))}
 /* groupes : le cadenas individuel laisse la place à celui du groupe */
@@ -1738,6 +1745,11 @@ function makeItemEl(it){
   const pin = h('button', 'eye pinb' + (REVEALABLE[it.type] ? ' second' : '')); pin.type = 'button'; pin.dataset.pin = it.id;
   pin.innerHTML = '<svg class="e-off" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg><svg class="e-on" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
   el.append(pin); el._pin = pin;
+  if (it.type === 'map'){   // pions figés ou non pour les joueurs
+    const tb = h('button', 'eye tokb'); tb.type = 'button'; tb.dataset.tokb = it.id;
+    tb.innerHTML = TOKB_FREE + TOKB_LOCK;
+    el.append(tb); el._tokb = tb;
+  }
   el._type = it.type;
   itemsLayer.appendChild(el);
   itemEls.set(it.id, el);
@@ -1766,6 +1778,10 @@ function renderItems(){
     if (el._pin && el._pin._on !== !!it.locked){
       el._pin._on = !!it.locked; el._pin.classList.toggle('on', !!it.locked);
       el._pin.title = it.locked ? 'Position verrouillée — cliquer pour pouvoir déplacer le bloc' : 'Verrouiller la position du bloc (il reste modifiable)';
+    }
+    if (el._tokb && el._tokb._on !== (it.playersMove === false)){
+      const on = it.playersMove === false; el._tokb._on = on; el._tokb.classList.toggle('on', on);
+      el._tokb.title = on ? 'Pions figés : les joueurs ne peuvent pas déplacer leur pion — cliquer pour les libérer' : 'Les joueurs déplacent leur pion — cliquer pour les figer';
     }
     if (el._eye && el._eye._on !== !!it.shown){
       el._eye._on = !!it.shown; el._eye.classList.toggle('on', !!it.shown);
@@ -4789,6 +4805,8 @@ function togglePanel(force){ prefs.ui.collapsed = force ?? !prefs.ui.collapsed; 
 // L'app sert aux joueurs (http://<IP>:<port>) une vue en lecture seule des blocs texte et image dévoilés (œil),
 // et relaie le chat. Les messages entre joueurs ne remontent jamais jusqu'ici.
 const REVEALABLE = { text: 1, image: 1, map: 1, video: 1, sheet: 1 };
+const TOKB_FREE = '<svg class="e-off" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M7 21h10M9 21l1.5-9h3L15 21"/></svg>';
+const TOKB_LOCK = '<svg class="e-on" viewBox="0 0 24 24"><circle cx="9" cy="6" r="3"/><path d="M4 21h9M6 21l1.5-9h3L12 21"/><rect x="14" y="14" width="8" height="7" rx="1.5"/><path d="M15.8 14v-1.8a2.2 2.2 0 0 1 4.4 0V14"/></svg>';
 const EYE_ON = '<svg class="e-on" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg class="e-off" viewBox="0 0 24 24"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.2 3.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>';
 itemsLayer.addEventListener('click', e => {
@@ -4797,6 +4815,13 @@ itemsLayer.addEventListener('click', e => {
   if (ge){ const rv = groupMembers(ge.dataset.geye).filter(i => REVEALABLE[i.type]); if (rv.length) setShown(rv, !rv.every(i => i.shown)); return; }
   const gp = e.target.closest('[data-gpin]'); if (gp){ toggleGroupLock(gp.dataset.gpin); return; }
   const gu = e.target.closest('[data-gun]'); if (gu){ ungroup(gu.dataset.gun); return; }
+  const tk = e.target.closest('[data-tokb]');
+  if (tk){
+    const it = byId(tk.dataset.tokb); if (!it || it.type !== 'map') return;
+    mutate(() => { if (it.playersMove === false) delete it.playersMove; else it.playersMove = false; });
+    renderPanel(true);
+    toast(it.playersMove === false ? 'Pions figés : seul le MJ les déplace' : 'Les joueurs peuvent déplacer leur pion'); return;
+  }
   const pb = e.target.closest('[data-pin]');
   if (pb){
     const it = byId(pb.dataset.pin); if (!it) return;

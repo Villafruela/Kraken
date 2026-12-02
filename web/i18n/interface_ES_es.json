@@ -1104,6 +1104,11 @@
   "Chaque point marque une position de l’aimant (Maj+G) : coins et bords des blocs s’y posent exactement. 1 unité = 1 pixel à 100 %. En dézoomant, un point sur deux (ou moins) reste affiché.": "Cada punto marca una posición del imán (Mayús+G): las esquinas y bordes de los bloques se colocan exactamente en él. 1 unidad = 1 píxel al 100 %. Al alejar, solo se muestra un punto de cada dos (o menos).",
   "miroir": "espejo",
   "La rotation des cartes est disponible dans l’app Kraken.": "La rotación de mapas está disponible en la app Kraken.",
-  "Rotation impossible : image de la carte introuvable": "No se puede girar: imagen del mapa no encontrada"
+  "Rotation impossible : image de la carte introuvable": "No se puede girar: imagen del mapa no encontrada",
+  "Les pions se posent sur les cartes, pas sur les images": "Las fichas se colocan en los mapas, no en las imágenes",
+  "Pions figés : les joueurs ne peuvent pas déplacer leur pion — cliquer pour les libérer": "Fichas bloqueadas: los jugadores no pueden mover su ficha — haz clic para liberarlas",
+  "Les joueurs déplacent leur pion — cliquer pour les figer": "Los jugadores mueven su ficha — haz clic para bloquearlas",
+  "Pions figés : seul le MJ les déplace": "Fichas bloqueadas: solo el DJ las mueve",
+  "Les joueurs peuvent déplacer leur pion": "Los jugadores pueden mover su ficha"
  }
 }

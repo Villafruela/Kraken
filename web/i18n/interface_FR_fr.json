@@ -1104,6 +1104,11 @@
   "Chaque point marque une position de l’aimant (Maj+G) : coins et bords des blocs s’y posent exactement. 1 unité = 1 pixel à 100 %. En dézoomant, un point sur deux (ou moins) reste affiché.": "Chaque point marque une position de l’aimant (Maj+G) : coins et bords des blocs s’y posent exactement. 1 unité = 1 pixel à 100 %. En dézoomant, un point sur deux (ou moins) reste affiché.",
   "miroir": "miroir",
   "La rotation des cartes est disponible dans l’app Kraken.": "La rotation des cartes est disponible dans l’app Kraken.",
-  "Rotation impossible : image de la carte introuvable": "Rotation impossible : image de la carte introuvable"
+  "Rotation impossible : image de la carte introuvable": "Rotation impossible : image de la carte introuvable",
+  "Les pions se posent sur les cartes, pas sur les images": "Les pions se posent sur les cartes, pas sur les images",
+  "Pions figés : les joueurs ne peuvent pas déplacer leur pion — cliquer pour les libérer": "Pions figés : les joueurs ne peuvent pas déplacer leur pion — cliquer pour les libérer",
+  "Les joueurs déplacent leur pion — cliquer pour les figer": "Les joueurs déplacent leur pion — cliquer pour les figer",
+  "Pions figés : seul le MJ les déplace": "Pions figés : seul le MJ les déplace",
+  "Les joueurs peuvent déplacer leur pion": "Les joueurs peuvent déplacer leur pion"
  }
 }
