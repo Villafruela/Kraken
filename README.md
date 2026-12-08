@@ -2,6 +2,8 @@
 
 <img src="assets/logo.png" alt="Logo Kraken" width="160" />
 
+<img src="assets/capture.png" alt="Capture d’écran de Kraken : un scénario Shadowdark préparé sur le tableau" width="100%" />
+
 # Kraken
 
 <p><b>La table du maître de jeu, sans bords.</b><br />

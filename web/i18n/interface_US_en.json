@@ -1104,6 +1104,11 @@
   "Chaque point marque une position de l’aimant (Maj+G) : coins et bords des blocs s’y posent exactement. 1 unité = 1 pixel à 100 %. En dézoomant, un point sur deux (ou moins) reste affiché.": "Each dot marks a magnet position (Shift+G): block corners and edges land exactly on it. 1 unit = 1 pixel at 100%. When zoomed out, only every other dot (or fewer) is shown.",
   "miroir": "mirrored",
   "La rotation des cartes est disponible dans l’app Kraken.": "Rotating maps is available in the Kraken app.",
-  "Rotation impossible : image de la carte introuvable": "Cannot rotate: map image not found"
+  "Rotation impossible : image de la carte introuvable": "Cannot rotate: map image not found",
+  "Les pions se posent sur les cartes, pas sur les images": "Tokens go on maps, not on images",
+  "Pions figés : les joueurs ne peuvent pas déplacer leur pion — cliquer pour les libérer": "Tokens frozen: players can't move their token — click to free them",
+  "Les joueurs déplacent leur pion — cliquer pour les figer": "Players move their own token — click to freeze them",
+  "Pions figés : seul le MJ les déplace": "Tokens frozen: only the GM moves them",
+  "Les joueurs peuvent déplacer leur pion": "Players can move their token"
  }
 }

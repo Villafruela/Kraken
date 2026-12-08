@@ -1,0 +1,9 @@
+dist/
+release/
+src-tauri/target/
+src-tauri/gen/
+web.new/
+node_modules/
+.DS_Store
+._*
+.env

@@ -662,8 +662,14 @@ vp.addEventListener('pointermove', e => {
 async function dropToken(e, d){
   d.tok.classList.remove('drag');
   const p = inMap(e, d.it);
-  if (p.x < 0 || p.y < 0 || p.x > num(d.it.w, 1) || p.y > num(d.it.h, 1)) removeToken(d.it);   // lâché hors de la carte : retiré
-  else sendToken(d.it, p.x, p.y);
+  if (p.x < 0 || p.y < 0 || p.x > num(d.it.w, 1) || p.y > num(d.it.h, 1)){ removeToken(d.it); return; }   // lâché hors de la carte : retiré
+  // une image (ou un autre élément) recouvre la carte à cet endroit : pas de pion dessus
+  d.tok.style.pointerEvents = 'none'; const m = mapAt(e.clientX, e.clientY); d.tok.style.pointerEvents = '';
+  if (!m || m.it.id !== d.it.id){
+    const el = els.get(d.it.id) || cards.get(d.it.id); if (el) el._sig = null;
+    renderBoard(); toast(tx('Les pions se posent sur les cartes, pas sur les images')); return;
+  }
+  sendToken(d.it, p.x, p.y);
 }
 async function removeToken(it){
   it.tokens = (it.tokens || []).filter(x => x.pid !== pid);
