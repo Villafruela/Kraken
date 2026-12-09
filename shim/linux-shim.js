@@ -23,7 +23,25 @@
     if (!Object.keys(players).length && timer){ clearInterval(timer); timer = null; }
   }
   const startTimer = () => { if (!timer) timer = setInterval(step, 50); };
-  const kill = el => { try { el.pause(); el.removeAttribute('src'); el.load(); } catch(_){} };
+  // WebKitGTK : le lecteur <audio> refuse les adresses kraken-asset:// (FormatError), alors que fetch les lit.
+  // On joue donc une copie en mémoire (adresse blob:), gardée pour les 16 derniers fichiers.
+  const blobs = new Map();   // fichier -> Promise<adresse blob:>
+  const inUse = f => Object.values(players).some(p => p.__file === f) || Object.values(joins).some(j => j.old.__file === f);
+  function blobUrl(file){
+    let p = blobs.get(file);
+    if (p){ blobs.delete(file); blobs.set(file, p); return p; }
+    p = fetch(src(file)).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(b => URL.createObjectURL(b));
+    p.catch(() => blobs.delete(file));
+    blobs.set(file, p);
+    for (const [f, q] of blobs){
+      if (blobs.size <= 16) break;
+      if (f === file || inUse(f)) continue;
+      blobs.delete(f); q.then(u => URL.revokeObjectURL(u), () => {});
+    }
+    return p;
+  }
+  const play = el => { el.__play = true; if (el.getAttribute('src')) el.play().catch(() => {}); };
+  const kill = el => { el.__dead = true; el.__play = false; try { el.pause(); el.removeAttribute('src'); el.load(); } catch(_){} };
   function endJoin(key){
     const j = joins[key]; if (!j) return;
     delete joins[key]; kill(j.old);
@@ -38,8 +56,10 @@
     const el = new Audio();
     el.preload = 'auto';
     el.addEventListener('ended', () => ended(key, el, 'end'));
-    el.addEventListener('error', () => ended(key, el, el.currentTime > 0 ? 'error' : 'missing'));
-    el.src = src(file);
+    el.addEventListener('error', () => { if (!el.__dead) ended(key, el, el.currentTime > 0 ? 'error' : 'missing'); });
+    el.__file = file;
+    blobUrl(file).then(u => { if (el.__dead) return; el.src = u; if (el.__play) el.play().catch(() => {}); },
+                       () => { if (!el.__dead) ended(key, el, 'missing'); });
     return el;
   }
   function step(){
@@ -49,7 +69,7 @@
       const left = p.duration - p.currentTime;
       if (left > Math.min(c, p.duration / 3)) continue;
       const q = newEl(key, p.__file); q.loop = false; q.volume = 0; q.__file = p.__file;
-      q.play().catch(() => {});
+      play(q);
       players[key] = q;
       joins[key] = { old: p, dur: Math.max(0.05, left) };
     }
@@ -83,12 +103,12 @@
         setLoop(key, b);
         const at = +b.at || 0;
         if (at > 0) el.addEventListener('loadedmetadata', () => { try { el.currentTime = Math.min(at, el.duration || at); } catch(_){} }, { once: true });
-        el.play().catch(() => {});
+        play(el);
         startTimer();
         break;
       }
-      case 'pause': if (a) a.pause(); if (joins[key]) joins[key].old.pause(); break;
-      case 'resume': if (a){ a.play().catch(() => {}); startTimer(); } if (joins[key]) joins[key].old.play().catch(() => {}); break;
+      case 'pause': if (a){ a.__play = false; a.pause(); } if (joins[key]){ joins[key].old.__play = false; joins[key].old.pause(); } break;
+      case 'resume': if (a){ play(a); startTimer(); } if (joins[key]) play(joins[key].old); break;
       case 'stop': if (a){ kill(a); delete players[key]; } endJoin(key); delete cont[key]; break;
       case 'vol': vols[key] = clamp01(b.vol); if (a && !joins[key]) a.volume = vols[key]; break;
       case 'loop': setLoop(key, b); break;

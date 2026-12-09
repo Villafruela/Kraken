@@ -118,12 +118,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 #pghost{position:fixed;z-index:9500;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;transform:none;transition:none;opacity:.9}
 .item.droptgt,.gcard.droptgt .gfit{outline:3px solid var(--accent);outline-offset:2px}
 
-/* grille automatique (mobile) : les éléments dévoilés en cartes, le plus récent en haut */
+/* liste défilante : les éléments dévoilés, dans l'ordre où le MJ les a montrés (le plus récent en bas) */
 #grid{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:calc(env(safe-area-inset-top,0px) + 66px) calc(env(safe-area-inset-right,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 76px) calc(env(safe-area-inset-left,0px) + 12px);
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;align-content:start;align-items:start}
+  display:flex;flex-direction:column;align-items:center;gap:18px}
 body.side-open #grid{padding-right:calc(env(safe-area-inset-right,0px) + 352px)}
-.gcard{position:relative;border-radius:12px;min-width:0}
+.gcard{position:relative;border-radius:12px;min-width:0;flex:none;width:min(100%,900px);scroll-margin:calc(env(safe-area-inset-top,0px) + 66px) 0 76px}
 .gcard.new{animation:gnew 2.4s ease-out}
 @keyframes gnew{0%{opacity:0;transform:translateY(-8px)}20%{opacity:1;transform:none;box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 .gtext .tbox{position:relative;inset:auto}
@@ -132,6 +132,11 @@ body.side-open #grid{padding-right:calc(env(safe-area-inset-right,0px) + 352px)}
 .gin{position:absolute;left:0;top:0;transform-origin:0 0}
 .gcap{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--muted)}
 .gcap svg{width:14px;height:14px}
+/* page de PDF : à sa taille naturelle, tenant dans la hauteur de l'écran */
+.gpdf{display:flex;justify-content:center;cursor:zoom-in}
+.gpdf img{display:block;max-width:100%;max-height:calc(100dvh - 170px);border-radius:6px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.pdfp{background:#fff;border-radius:6px}.pdfp img{width:100%;height:100%;object-fit:contain}
+.gcard:has(.gpdf) .gcap{justify-content:center}
 #back{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:7px;background:var(--accent);color:#fff;font-weight:600;font-size:12.5px;cursor:pointer;white-space:nowrap}
 #back svg{width:15px;height:15px}
 #who{display:flex;align-items:center;gap:7px}
@@ -280,8 +285,7 @@ body.side-open.side-wide #grid{padding-right:calc(env(safe-area-inset-right,0px)
   <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4.36 19.18 L4.61 18.83 L4.82 18.51 L5.01 18.18 L5.18 17.84 L5.35 17.48 L5.50 17.12 L5.64 16.73 L5.77 16.34 L5.89 15.94 L5.99 15.52 L6.09 15.09 L6.17 14.65 L6.25 14.20 L6.32 13.75 L6.38 13.28 L6.43 12.80 L6.47 12.32 L6.51 11.83 L6.54 11.34 L6.56 10.84 L6.59 10.33 L6.61 9.83 L6.62 9.31 L6.64 8.80 L6.65 8.28 L6.66 7.76 L6.68 7.24 L6.69 6.72 L6.71 6.20 L6.75 5.51 L6.93 4.82 L7.14 4.29 L7.38 3.79 L7.65 3.31 L7.96 2.87 L8.30 2.46 L8.67 2.08 L9.05 1.75 L9.46 1.45 L9.88 1.18 L10.32 0.96 L10.76 0.78 L11.21 0.63 L11.67 0.52 L12.12 0.45 L12.57 0.42 L13.01 0.43 L13.45 0.47 L13.87 0.54 L14.28 0.65 L14.67 0.79 L15.05 0.95 L15.40 1.14 L15.73 1.36 L16.04 1.60 L16.32 1.86 L16.58 2.13 L16.81 2.42 L17.01 2.73 L17.18 3.04 L17.33 3.36 L17.45 3.69 L17.54 4.02 L17.60 4.35 L17.63 4.68 L17.64 5.01 L17.62 5.33 L17.57 5.64 L17.50 5.95 L17.41 6.24 L17.30 6.52 L17.17 6.79 L17.01 7.04 L16.84 7.27 L16.66 7.48 L16.46 7.68 L16.25 7.86 L16.03 8.01 L15.80 8.15 L15.57 8.27 L15.33 8.36 L15.08 8.43 L14.84 8.49 L14.60 8.52 L14.35 8.53 L14.11 8.53 L13.88 8.50 L13.65 8.46 L13.43 8.39 L13.22 8.32 L13.02 8.22 L12.83 8.12 L12.65 7.99 L12.49 7.86 L12.34 7.72 L12.20 7.57 L12.08 7.40 L11.97 7.24 L11.88 7.06 L11.80 6.89 L11.74 6.70 L11.69 6.52 L11.66 6.34 L11.65 6.16 L11.65 5.98 L11.66 5.80 L11.69 5.63 L11.73 5.46 L11.78 5.30 L11.85 5.14 L11.92 5.00 L12.01 4.86 L12.11 4.73 L12.21 4.61 L12.33 4.51 L12.44 4.41 L12.57 4.32 L12.70 4.25 L12.83 4.18 L12.97 4.13 L13.11 4.09 L13.25 4.07 L13.39 4.05 L13.52 4.04 L13.66 4.05 L13.79 4.07 L13.92 4.09 L14.05 4.13 L14.17 4.18 L14.28 4.23 L14.39 4.30 L14.49 4.37 L14.59 4.45 L14.67 4.53 L14.75 4.62 L14.82 4.72 L14.89 4.81 L14.94 4.92 L14.98 5.02 L15.02 5.13 L15.04 5.24 L15.06 5.34 L15.07 5.45 L15.06 5.56 L15.06 5.66 L15.04 5.77 L15.01 5.87 L14.98 5.96 L14.94 6.06 L14.90 6.13 L14.05 5.68 L14.06 5.64 L14.07 5.62 L14.08 5.60 L14.08 5.58 L14.08 5.55 L14.08 5.53 L14.08 5.50 L14.08 5.47 L14.07 5.44 L14.06 5.41 L14.05 5.39 L14.03 5.36 L14.02 5.33 L14.00 5.30 L13.97 5.28 L13.95 5.25 L13.92 5.23 L13.88 5.20 L13.85 5.18 L13.81 5.17 L13.77 5.15 L13.73 5.14 L13.69 5.13 L13.64 5.12 L13.59 5.12 L13.54 5.13 L13.50 5.13 L13.44 5.14 L13.39 5.16 L13.34 5.18 L13.29 5.20 L13.24 5.23 L13.20 5.26 L13.15 5.30 L13.11 5.34 L13.06 5.39 L13.03 5.44 L12.99 5.50 L12.96 5.56 L12.93 5.62 L12.91 5.69 L12.90 5.76 L12.88 5.83 L12.88 5.91 L12.88 5.99 L12.89 6.07 L12.90 6.15 L12.92 6.23 L12.95 6.31 L12.99 6.39 L13.03 6.47 L13.08 6.54 L13.14 6.62 L13.20 6.69 L13.27 6.75 L13.35 6.81 L13.43 6.87 L13.52 6.92 L13.62 6.96 L13.72 7.00 L13.83 7.03 L13.94 7.05 L14.05 7.06 L14.17 7.06 L14.29 7.05 L14.41 7.03 L14.53 7.01 L14.65 6.97 L14.77 6.92 L14.89 6.86 L15.01 6.79 L15.12 6.71 L15.22 6.62 L15.32 6.51 L15.42 6.40 L15.50 6.28 L15.58 6.15 L15.65 6.01 L15.70 5.86 L15.75 5.71 L15.78 5.55 L15.80 5.38 L15.81 5.21 L15.81 5.04 L15.78 4.86 L15.75 4.68 L15.70 4.51 L15.63 4.33 L15.55 4.16 L15.45 3.99 L15.34 3.83 L15.21 3.67 L15.07 3.52 L14.91 3.39 L14.74 3.26 L14.56 3.14 L14.36 3.04 L14.15 2.95 L13.93 2.88 L13.70 2.83 L13.47 2.79 L13.23 2.77 L12.98 2.78 L12.73 2.80 L12.48 2.84 L12.22 2.91 L11.97 3.00 L11.72 3.11 L11.48 3.24 L11.25 3.39 L11.02 3.57 L10.81 3.76 L10.61 3.98 L10.42 4.22 L10.25 4.47 L10.10 4.75 L9.97 5.03 L9.86 5.34 L9.78 5.66 L9.74 5.85 L9.78 6.18 L9.81 6.67 L9.84 7.18 L9.88 7.69 L9.92 8.20 L9.96 8.72 L10.00 9.24 L10.03 9.76 L10.07 10.29 L10.10 10.82 L10.13 11.35 L10.15 11.89 L10.16 12.43 L10.17 12.96 L10.17 13.51 L10.16 14.05 L10.14 14.59 L10.10 15.14 L10.06 15.68 L9.99 16.23 L9.91 16.77 L9.82 17.32 L9.70 17.87 L9.57 18.41 L9.41 18.96 L9.23 19.50 L9.02 20.04 L8.79 20.57 L8.53 21.10 L8.27 21.58Z" fill="var(--accent)"/><g fill="var(--fg)" opacity=".85"><circle cx="8.19" cy="18.52" r="0.75"/><circle cx="9.05" cy="11.35" r="0.75"/><circle cx="8.92" cy="5.41" r="0.75"/><circle cx="11.74" cy="2.29" r="0.75"/><circle cx="15.13" cy="2.76" r="0.75"/><circle cx="16.30" cy="5.67" r="0.75"/><circle cx="14.00" cy="7.49" r="0.75"/><circle cx="12.75" cy="5.23" r="0.75"/></g></svg>
   <b>Kraken</b><span class="vsep hide-s"></span>
   <span class="st" id="st"><i></i><span id="stT">Connexion…</span></span>
-  <button class="ib" id="lay" type="button"></button>
-  <button id="back" type="button" hidden title="Revenir à la grille"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Grille</button>
+  <button id="back" type="button" hidden title="Revenir à la liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Liste</button>
   <span class="vsep"></span>
   <button id="place" type="button" hidden title="Glissez votre pion sur une carte pour l’y poser"></button>
   <button id="who" type="button" title="Mon code de joueur et l’image de mon pion"></button>
@@ -341,27 +345,24 @@ if (!me.t){ const a = new Uint8Array(16); crypto.getRandomValues(a); me.t = [...
 const keep = () => { try { localStorage.setItem(STORE, JSON.stringify({ t: me.t, code: me.code, name: me.name, char: me.char, side: me.side, layout: me.layout, pane: me.pane, wide: me.wide, nshut: me.nshut, nmode: me.nmode, reads: me.reads })); } catch(e){} };
 let pid = null;
 
-/* ---------- disposition : grille automatique (mobile) ou table (positions du MJ) ---------- */
-const small = () => matchMedia('(max-width:760px)').matches || matchMedia('(pointer:coarse)').matches;
-let layout = me.layout || (small() ? 'grid' : 'table');
-let focus = null;                      // élément ouvert en plein écran depuis la grille
+/* ---------- disposition : liste défilante, ou un élément en plein écran ---------- */
+// La vue des joueurs ne reprend pas les positions du tableau du MJ : les éléments de scènes (onglets) différentes
+// posés au même endroit se superposaient. Chaque élément dévoilé prend sa place dans la liste, dans l'ordre des dévoilements.
+const layout = 'grid';
+let focus = null;                      // élément ouvert en plein écran (zoom, pions)
 const mode = () => focus ? 'focus' : layout;
-const IC_GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>';
-const IC_TABLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="8" height="6" rx="1.2"/><rect x="13" y="10" width="8" height="9" rx="1.2"/><path d="M11 8h4v2"/></svg>';
 function applyLayout(refit){
   const m = mode();
-  vp.hidden = m === 'grid'; gridEl.hidden = m !== 'grid'; $('#zoom').hidden = m === 'grid'; $('#back').hidden = !focus; $('#lay').hidden = !!focus;
-  $('#lay').innerHTML = layout === 'grid' ? IC_TABLE : IC_GRID;
-  $('#lay').title = layout === 'grid' ? 'Afficher la table (positions du maître de jeu)' : 'Afficher en grille';
+  vp.hidden = m === 'grid'; gridEl.hidden = m !== 'grid'; $('#zoom').hidden = m === 'grid'; $('#back').hidden = !focus;
   renderBoard();
-  if (refit && m !== 'grid'){ const its = focus ? board.items.filter(i => i.id === focus) : board.items; fitTo(its); }
+  if (refit && focus) fitTo(board.items.filter(i => i.id === focus));
 }
-$('#lay').onclick = () => { layout = layout === 'grid' ? 'table' : 'grid'; me.layout = layout; keep(); applyLayout(true); };
 $('#back').onclick = () => { focus = null; applyLayout(); };
 function openFocus(id){ focus = id; applyLayout(true); }
 
 /* ---------- vue ---------- */
 let view = { x: 0, y: 0, z: 1 }, board = { items: [] }, firstBoard = true, boardIn = false;
+let lastAt = 0;                        // heure du dernier dévoilement déjà vu (horloge du MJ)
 const known = new Set();
 // Points de la grille : dessinés un par un sur un canvas, à la position exacte de chaque pas (view.x + k × pas × zoom),
 // comme les blocs. Un motif CSS répété arrondit la taille de sa case au pixel : à 119 % les points dérivaient des blocs.
@@ -389,14 +390,27 @@ function renderView(){
   $('#zl').textContent = Math.round(view.z * 100) + '%';
 }
 function sideW(){ return !$('#side').hidden && innerWidth > 760 ? 350 : 0; }
-function fitTo(its){
-  if (!its.length){ view = { x: (innerWidth - sideW()) / 2, y: innerHeight / 2, z: 1 }; renderView(); return; }
+// Déplacement animé de la vue (anim) ; interrompu dès que le joueur touche la table.
+let viewAnim = 0;
+function setView(v, anim){
+  cancelAnimationFrame(viewAnim);
+  if (!anim || matchMedia('(prefers-reduced-motion:reduce)').matches){ view = v; renderView(); return; }
+  const a = { ...view }, t0 = performance.now(), D = 550;
+  const step = t => {
+    const k = Math.min(1, (t - t0) / D), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    view = { x: a.x + (v.x - a.x) * e, y: a.y + (v.y - a.y) * e, z: a.z + (v.z - a.z) * e }; renderView();
+    if (k < 1) viewAnim = requestAnimationFrame(step);
+  };
+  viewAnim = requestAnimationFrame(step);
+}
+function fitTo(its, anim){
+  if (!its.length){ setView({ x: (innerWidth - sideW()) / 2, y: innerHeight / 2, z: 1 }, anim); return; }
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const i of its){ x0 = Math.min(x0, i.x); y0 = Math.min(y0, i.y); x1 = Math.max(x1, i.x + i.w); y1 = Math.max(y1, i.y + i.h); }
-  const pad = innerWidth <= 760 ? 12 : 40, W = innerWidth - sideW() - 2 * pad, H = innerHeight - 70 - pad - 60;
-  const z = clamp(Math.min(W / (x1 - x0), H / (y1 - y0)), .1, 1.5);
-  view = { z, x: pad + (W - (x1 - x0) * z) / 2 - x0 * z, y: 70 + (H - (y1 - y0) * z) / 2 - y0 * z };
-  renderView();
+  // plein écran : marges réduites, centré sous la barre du haut, agrandi au besoin
+  const pad = innerWidth <= 760 ? 8 : 16, top = 60, W = innerWidth - sideW() - 2 * pad, H = innerHeight - top - pad;
+  const z = clamp(Math.min(W / (x1 - x0), H / (y1 - y0)), .1, 4);
+  setView({ z, x: pad + (W - (x1 - x0) * z) / 2 - x0 * z, y: top + (H - (y1 - y0) * z) / 2 - y0 * z }, anim);
 }
 const fitAll = () => fitTo(focus ? board.items.filter(i => i.id === focus) : board.items);
 function zoomAt(f, cx, cy){
@@ -446,14 +460,31 @@ function fogHas(z, x, y){
   return inside;
 }
 const fogHidden = (it, x, y) => !!it.fogAll && !(Array.isArray(it.fog) ? it.fog : []).some(z => fogHas(z, x, y));
+let uidN = 0;
+const uid = p => p + '-' + (++uidN);   // identifiants uniques (motif de grille : un même élément peut être dessiné deux fois)
+// Brouillard dessiné sur un canvas (rectangle opaque, zones découvertes effacées) et non plus avec un masque SVG :
+// sur iPad (Safari et Firefox, moteur WebKit d'iPadOS), le masque dans un bloc mis à l'échelle ne s'appliquait pas
+// et la carte apparaissait sans brouillard.
 function fogSVG(it, W, H){
   if (!it.fogAll) return '';
-  const zs = Array.isArray(it.fog) ? it.fog : [], n = v => num(v, 0), mid = 'fm-' + String(it.id).replace(/\W/g, '');
-  return `<svg class="fogz" width="${W}" height="${H}"><defs><mask id="${mid}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>` + zs.map(z =>
-    z.k === 'rect' ? `<rect fill="#000" x="${n(z.x) * W}" y="${n(z.y) * H}" width="${n(z.w) * W}" height="${n(z.h) * H}"/>`
-    : z.k === 'ellipse' ? `<ellipse fill="#000" cx="${(n(z.x) + n(z.w) / 2) * W}" cy="${(n(z.y) + n(z.h) / 2) * H}" rx="${n(z.w) / 2 * W}" ry="${n(z.h) / 2 * H}"/>`
-    : `<polygon fill="#000" points="${(Array.isArray(z.pts) ? z.pts : []).map(p => n(p[0]) * W + ',' + n(p[1]) * H).join(' ')}"/>`).join('') +
-    `</mask></defs><rect class="fz" width="${W}" height="${H}" mask="url(#${mid})"/></svg>`;
+  const k = Math.min(2, 2400 / Math.max(W, H, 1));
+  return `<canvas class="fogz" data-fog="${esc(it.id)}" width="${Math.max(1, Math.round(W * k))}" height="${Math.max(1, Math.round(H * k))}" style="width:${W}px;height:${H}px"></canvas>`;
+}
+function paintFog(root){
+  root.querySelectorAll('canvas.fogz').forEach(cv => {
+    const it = (board.items || []).find(i => String(i.id) === cv.dataset.fog); if (!it) return;
+    const W = cv.width, H = cv.height, n = v => num(v, 0), g = cv.getContext('2d');
+    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+    g.fillStyle = '#23262d'; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';
+    for (const z of Array.isArray(it.fog) ? it.fog : []){
+      g.beginPath();
+      if (z.k === 'rect') g.rect(n(z.x) * W, n(z.y) * H, n(z.w) * W, n(z.h) * H);
+      else if (z.k === 'ellipse') g.ellipse((n(z.x) + n(z.w) / 2) * W, (n(z.y) + n(z.h) / 2) * H, Math.abs(n(z.w)) / 2 * W, Math.abs(n(z.h)) / 2 * H, 0, 0, Math.PI * 2);
+      else (Array.isArray(z.pts) ? z.pts : []).forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](n(p[0]) * W, n(p[1]) * H));
+      g.closePath(); g.fill();
+    }
+  });
 }
 function itemHTML(it){
   const s = it.style || {};
@@ -466,6 +497,9 @@ function itemHTML(it){
   if (it.type === 'image'){
     const st = safeColor(s.stroke), border = st && s.stroke !== 'none' && s.sw ? `box-shadow:inset 0 0 0 ${num(s.sw, 0)}px ${st};` : '';
     return it.src ? `<div class="ibox" style="border-radius:${num(s.radius, 0)}px"><img alt="" draggable="false" src="a/${encodeURIComponent(it.src)}"${imgXf(it)}><div style="position:absolute;inset:0;border-radius:inherit;${border}"></div></div>` : '';
+  }
+  if (it.type === 'pdf'){   // page d'un PDF, rendue en image par l'app du MJ
+    return it.src ? `<div class="ibox pdfp"><img alt="" draggable="false" src="${pdfSrc(it)}"></div>` : '';
   }
   if (it.type === 'sheet'){
     const g = Array.isArray(it.grid) ? it.grid : [], nc = g.reduce((m, r) => Math.max(m, Array.isArray(r) ? r.length : 0), 0);
@@ -483,7 +517,7 @@ function itemHTML(it){
     const G = mapGeo(it), g = it.grid || {}, w = num(it.w, 1), h = num(it.h, 1);
     let html = it.src ? `<div class="ibox"><img alt="" draggable="false" src="a/${encodeURIComponent(it.src)}"></div>` : '';
     if (g.on !== false){
-      const id = 'mg-' + String(it.id).replace(/\W/g, ''), c = G.cell;
+      const id = uid('mg'), c = G.cell;
       html += `<svg class="mgrid" width="${w}" height="${h}"><defs><pattern id="${id}" patternUnits="userSpaceOnUse" x="${G.ox}" y="${G.oy}" width="${c}" height="${c}"><path d="M${c} 0H0V${c}" fill="none" stroke="${safeColor(g.color) || '#000'}" stroke-width="${num(g.width, 1)}"/></pattern></defs><rect width="${w}" height="${h}" fill="url(#${id})" opacity="${num(g.opacity, .4)}"/></svg>`;
     }
     html += fogSVG(it, w, h);
@@ -504,6 +538,8 @@ function itemHTML(it){
   }
   return '';
 }
+const pdfSrc = it => `a/${encodeURIComponent(it.src)}?p=${num(it.page, 1)}&w=1400`;
+const PDF_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/></svg>';
 const SHEET_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></svg>';
 const VIDEO_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5.5" width="13" height="13" rx="2"/><path d="m16 10.5 5-3v9l-5-3z"/></svg>';
 function embedOf(u){
@@ -576,29 +612,37 @@ function renderCanvas(items, fresh){
     Object.assign(el.style, { left: it.x + 'px', top: it.y + 'px', width: it.w + 'px', height: it.h + 'px', zIndex: n + 1, opacity: num((it.style || {}).opacity, 1) });
     const sig = itemSig(it);
     if (el._sig === sig) return;
-    el._sig = sig; el.innerHTML = itemHTML(it); linkTargets(el);
+    el._sig = sig; el.innerHTML = itemHTML(it); linkTargets(el); paintFog(el);
   });
   for (const [id, el] of els) if (!seen.has(id)){ el.remove(); els.delete(id); }
 }
 const cards = new Map();
 function renderGrid(items, fresh){
-  const order = items.map((it, i) => [it, i]).sort((a, b) => (num(b[0].at, 0) - num(a[0].at, 0)) || (b[1] - a[1])).map(x => x[0]);
+  const order = items.map((it, i) => [it, i]).sort((a, b) => (num(a[0].at, 0) - num(b[0].at, 0)) || (a[1] - b[1])).map(x => x[0]);
   const seen = new Set();
   order.forEach(it => {
     seen.add(it.id);
     let el = cards.get(it.id);
     if (!el){ el = document.createElement('div'); el.className = 'gcard'; el.dataset.id = it.id; cards.set(it.id, el); }
     if (fresh.has(it.id)){ el.classList.remove('new'); void el.offsetWidth; el.classList.add('new'); }
-    gridEl.append(el);          // remet dans l'ordre (le plus récent en haut)
+    gridEl.append(el);          // remet dans l'ordre (le plus récent en bas)
     const sig = itemSig(it);
     if (el._sig === sig) return;
     el._sig = sig;
     if (it.type === 'video'){ el.innerHTML = `<div class="gvid" style="--ar:${num(it.w, 16)}/${Math.max(1, num(it.h, 37) - 28)}">${itemHTML(it)}</div>`; }
+    else if (it.type === 'pdf'){
+      el.style.width = '';
+      el.innerHTML = `<div class="gpdf" title="Ouvrir en plein écran">${it.src ? `<img alt="" draggable="false" src="${pdfSrc(it)}">` : ''}</div>` +
+        `<div class="gcap">${PDF_ICON}<span>${esc(it.title || 'PDF')}</span>&nbsp;·&nbsp;${esc(tx('p. {page}', { page: num(it.page, 1) + (num(it.pages, 1) > 1 ? '/' + num(it.pages, 1) : '') }))}</div>`;
+      el.querySelector('.gpdf').onclick = () => openFocus(it.id);
+    }
     else if (it.type === 'text'){ el.innerHTML = `<div class="gtext" style="opacity:${num((it.style || {}).opacity, 1)}">${itemHTML(it)}</div>`; linkTargets(el); }
     else {
+      el.style.width = it.type === 'image' ? `min(100%, 900px, calc((100dvh - 160px) * ${num(it.w, 1)} / ${num(it.h, 1)}))` : '';
       el.innerHTML = `<div class="gfit" style="aspect-ratio:${num(it.w, 1)}/${num(it.h, 1)}" title="Ouvrir en plein écran"><div class="gin" style="width:${num(it.w, 1)}px;height:${num(it.h, 1)}px">${itemHTML(it)}</div></div>` +
         (it.type === 'map' ? `<div class="gcap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/></svg>${tx('Carte — touchez pour l’ouvrir et zoomer')}</div>` : '');
       el.querySelector('.gfit').onclick = () => openFocus(it.id);
+      paintFog(el);
     }
     scaleCard(el, it);
   });
@@ -609,21 +653,36 @@ new ResizeObserver(() => { for (const it of board.items || []){ const el = cards
 
 function renderBoard(){
   const items = board.items || [];
-  const fresh = new Set(firstBoard || !boardIn ? [] : items.filter(i => !known.has(i.id)).map(i => i.id));
-  if (boardIn) items.forEach(i => known.add(i.id));
+  const fresh = new Set(firstBoard || !boardIn ? [] : items.filter(i => !known.has(i.id) || num(i.at, 0) > lastAt).map(i => i.id));
+  if (boardIn){ items.forEach(i => { known.add(i.id); lastAt = Math.max(lastAt, num(i.at, 0)); }); }
   if (focus && !items.some(i => i.id === focus)){ focus = null; applyLayout(); return; }
   const m = mode();
   if (m === 'grid') renderGrid(items, fresh); else renderCanvas(focus ? items.filter(i => i.id === focus) : items, fresh);
   showPtr(); showPlace();
   $('#empty').hidden = items.length > 0;
   syncVideos();
-  if (firstBoard){ if (boardIn){ firstBoard = false; if (m !== 'grid') fitAll(); } }
+  if (firstBoard){ if (boardIn){ firstBoard = false; if (m === 'grid') gridEl.scrollTop = gridEl.scrollHeight; } }   // arrivée : les derniers dévoilements
   else if (fresh.size){
-    const list = items.filter(i => fresh.has(i.id));
-    toast(tx(list.length > 1 ? '{n} nouveaux éléments dévoilés' : 'Nouvel élément dévoilé', { n: list.length }), 'Voir', () => {
-      if (mode() === 'grid'){ gridEl.scrollTo({ top: 0, behavior: 'smooth' }); }
-      else if (focus){ focus = null; applyLayout(); fitTo(list); }
-      else fitTo(list);
+    // Le MJ vient de montrer quelque chose (sauf pendant un geste du joueur) : on reste dans la liste, qui défile
+    // jusqu'au dernier élément montré (une image est centrée, à la taille de l'écran). « Revenir » remet l'affichage d'avant.
+    const list = items.filter(i => fresh.has(i.id)).sort((a, b) => num(a.at, 0) - num(b.at, 0));
+    const last = list[list.length - 1];
+    const msg = tx(list.length > 1 ? '{n} nouveaux éléments dévoilés' : 'Nouvel élément dévoilé', { n: list.length });
+    const go = () => {
+      if (focus){ focus = null; applyLayout(); }
+      const el = cards.get(last.id); if (!el) return;
+      const show = () => el.scrollIntoView({ behavior: 'smooth', block: el.offsetHeight > gridEl.clientHeight - 140 ? 'start' : 'center' });
+      show();
+      // page de PDF : sa hauteur n'est connue qu'une fois l'image chargée
+      el.querySelectorAll('img').forEach(i => { if (!i.complete) i.addEventListener('load', () => { if (!focus) show(); }, { once: true }); });
+    };
+    if (drag || pts.size){ toast(msg, tx('Voir'), go, 6000); return; }
+    const back = { view: { ...view }, focus, top: gridEl.scrollTop };
+    go();
+    toast(msg, tx('Revenir'), () => {
+      if (back.focus && board.items.some(i => i.id === back.focus)){ focus = back.focus; applyLayout(); setView(back.view, true); return; }
+      if (focus){ focus = null; applyLayout(); }
+      gridEl.scrollTo({ top: back.top, behavior: 'smooth' });
     }, 6000);
   }
 }
@@ -631,6 +690,7 @@ function renderBoard(){
 /* ---------- déplacement / zoom ---------- */
 const pts = new Map(); let drag = null;
 vp.addEventListener('pointerdown', e => {
+  cancelAnimationFrame(viewAnim);
   if (e.target.closest('a, .vmed')) return;
   const tk = e.target.closest('.tok[data-map]');
   if (tk && !pts.size){
@@ -698,7 +758,7 @@ const up = e => {
   pts.delete(e.pointerId); if (!pts.size){ drag = null; vp.classList.remove('grabbing'); } else if (drag && drag.pinch){ const [p] = [...pts.values()]; drag = { sx: p.x, sy: p.y, vx: view.x, vy: view.y }; } };
 vp.addEventListener('pointerup', up); vp.addEventListener('pointercancel', up);
 vp.addEventListener('wheel', e => {
-  e.preventDefault();
+  e.preventDefault(); cancelAnimationFrame(viewAnim);
   const wheel = e.deltaMode === 1 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY) && !e.shiftKey);
   if (e.ctrlKey || e.metaKey || wheel){ const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; zoomAt(Math.exp(-dy * (e.ctrlKey && !wheel ? .012 : .0018)), e.clientX, e.clientY); }
   else { view.x -= e.deltaX; view.y -= e.deltaY; renderView(); }

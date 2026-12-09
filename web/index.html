@@ -213,6 +213,11 @@ button{font:inherit;color:inherit}
 .sheet tr.hd td{font-weight:700;background:color-mix(in srgb,var(--accent) 9%,var(--card))}
 .sheet td.on,.sheet td:has(.cedit){outline:2px solid var(--accent);outline-offset:-2px}
 .sheet .cedit{width:100%;height:100%;border:0;outline:0;padding:0;margin:0;background:none;font:inherit;color:inherit}
+.shbar .shops{margin-left:auto;display:flex;gap:4px;flex:none}
+.item .shbar{padding-right:calc(36px*var(--inv,1))}   /* place pour l'œil */
+.shbar .shops button{height:20px;padding:0 7px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);border-radius:5px;background:var(--card);color:var(--ink);font:500 11.5px var(--ui);cursor:pointer}
+.shbar .shops button:hover{border-color:var(--accent);color:var(--accent)}
+.sheet td.ref{outline:2px dashed var(--accent);outline-offset:-2px}
 /* vidéo : barre de titre (poignée) + lecteur */
 .vbox{position:absolute;inset:0;display:flex;flex-direction:column;background:#000;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .vbar{flex:none;height:28px;display:flex;align-items:center;gap:7px;padding:0 calc(36px*var(--inv,1)) 0 10px;background:var(--chrome);color:var(--fg);font:600 12px var(--ui);border-bottom:1px solid var(--line)}
@@ -361,19 +366,17 @@ button{font:inherit;color:inherit}
 .eye.pinb.on{background:var(--fg);border-color:var(--fg);color:var(--chrome)}
 .eye.pinb.on:hover{color:var(--chrome)}
 .item.locked .handles{display:none}
-/* œil et cadenas hors du bloc, empilés le long de son bord droit (œil en haut) ;
-   ::before comble l'écart avec le bloc pour que le survol ne se perde pas en y allant */
-.item > .eye{top:0;right:calc(-34px*var(--inv))}
-.item > .eye.pinb{top:0}
-.item > .eye.pinb.second{top:calc(30px*var(--inv));right:calc(-34px*var(--inv))}
+/* œil, cadenas et pions figés DANS le bloc, empilés dans son coin haut droit (œil en haut, cadenas dessous) :
+   à l'extérieur, ils passaient sous un bloc voisin trop proche et n'étaient plus cliquables */
+.item > .eye{top:calc(3px*var(--inv));right:calc(3px*var(--inv))}
+.item > .eye.pinb.second{top:calc(31px*var(--inv));right:calc(3px*var(--inv))}
 /* pions des joueurs figés (cartes) : troisième bouton, sous le cadenas */
-.item > .eye.tokb{top:calc(60px*var(--inv));right:calc(-34px*var(--inv))}
+.item > .eye.tokb{top:calc(59px*var(--inv))}
 .eye.tokb{opacity:0}
 .item:hover .eye.tokb,.eye.tokb.on,.eye.tokb:focus-visible{opacity:1}
 .eye.tokb.on{background:#c0392b;border-color:#c0392b;color:#fff}
 .eye.tokb.on:hover{color:#fff;filter:brightness(1.1)}
-.item.grouped > .eye.tokb{top:0}
-.item > .eye::before{content:'';position:absolute;top:0;bottom:0;left:calc(-10px*var(--inv));width:calc(10px*var(--inv))}
+.item.grouped > .eye.tokb{top:calc(3px*var(--inv))}
 .gframe > .eye.eye{top:calc(30px*var(--slot,0)*var(--inv));right:calc(-34px*var(--inv))}
 .gframe > .eye[hidden]{display:none}
 .item.grouped > .eye:not(.pinb):not(.tokb){display:none}
@@ -482,6 +485,7 @@ button{font:inherit;color:inherit}
 .csd,.csb{--dc:var(--dA)}.csd.csB,.csb[data-br=B]{--dc:var(--dB)}
 .csd{background:#1c1f25;border:1px solid var(--line);border-radius:12px;padding:10px 10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;transition:border-color .2s,box-shadow .2s}
 .csd.live{border-color:color-mix(in srgb,var(--dc) 60%,transparent);box-shadow:0 0 22px -8px var(--dc)}
+.csd.onair{background:color-mix(in srgb,var(--dc) 20%,#1c1f25);border-color:var(--dc)}
 .cons .dk-id{background:var(--dc);color:#111}
 .csd-top{display:flex;align-items:center;gap:8px;width:100%;min-width:0}
 .ring{position:relative;width:136px;height:136px;cursor:pointer;flex:none}
@@ -577,6 +581,8 @@ button{font:inherit;color:inherit}
 .tok.leaving{opacity:.35;outline:2px dashed var(--danger);outline-offset:2px}
 .deck{border:1px solid var(--line);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:6px;background:var(--chrome-2)}
 .deck.live{border-color:color-mix(in srgb,#2f8f4e 60%,transparent)}
+/* platine à l'écoute : elle joue et le crossfader et le volume la laissent entendre */
+.deck.onair{background:color-mix(in srgb,#2f8f4e 24%,var(--chrome-2));border-color:#2f8f4e}
 .dk-top{display:flex;align-items:center;gap:8px;min-width:0}
 .dk-id{width:22px;height:22px;border-radius:6px;background:var(--accent);color:#fff;font:700 12px/22px var(--ui);text-align:center;flex:none}
 .dk-title{flex:1;min-width:0;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1789,7 +1795,7 @@ function renderItems(){
     }
     const isEd = editing && editing.id === it.id;
     const sig = isEd ? 'edit:' + editing.kind + (editing.cell || '') : JSON.stringify([it.w, it.h, it.kind, it.style, it.rot, it.fx, it.fy, it.label, it.md, it.asset, it.tl, it.type === 'timeline' ? selEvent : 0,
-      it.type === 'text' ? [boardFont('text'), boardFont('head'), boardTextSize(), boardHeadSize()] : it.type === 'map' ? [it.nw, it.grid, it.tokens, rosterSig(), S.npcs, it.fog, (it.fog || []).some(z => z.id === fogHi) && fogHi, (it.fog || []).some(z => z.id === fogSel) && fogSel] : it.type === 'sheet' ? [it.sheet, (curCell() || {}).it === it && selCell.cell] : it.type === 'pdf' ? [it.file, it.title, it.page, it.pages] : it.type === 'video' ? [it.file, it.url, it.title, !!it.shown, embedBase] : 0]);
+      it.type === 'text' ? [boardFont('text'), boardFont('head'), boardTextSize(), boardHeadSize()] : it.type === 'map' ? [it.nw, it.grid, it.tokens, rosterSig(), S.npcs, it.fog, (it.fog || []).some(z => z.id === fogHi) && fogHi, (it.fog || []).some(z => z.id === fogSel) && fogSel] : it.type === 'sheet' ? [it.sheet, (curCell() || {}).it === it && selCell.cell, sel.size === 1 && sel.has(it.id) && !playersView] : it.type === 'pdf' ? [it.file, it.title, it.page, it.pages] : it.type === 'video' ? [it.file, it.url, it.title, !!it.shown, embedBase] : 0]);
     if (el._sig === sig) return;
     el._sig = sig;
     const body = el.firstChild;
@@ -2197,7 +2203,8 @@ function panelPdf(it){
   const of = h('output', null, '/ ' + (it.pages || 1));
   wrap.append(prev, n, of, next);
   row(a, 'Page', wrap);
-  function setPage(p){ p = clamp(p, 1, it.pages || 1); if (p !== it.page) mutate(() => { it.page = p; }); renderPanel(true); }
+  // page montrée aux joueurs : en changer la remontre (elle redescend en bas de leur liste)
+  function setPage(p){ p = clamp(p, 1, it.pages || 1); if (p !== it.page) mutate(() => { it.page = p; if (typeof it.shown === 'number') it.shown = Date.now(); }); renderPanel(true); }
   textCtl(a, 'Titre', [it], 'title');
   const bs = h('div', 'btns');
   bs.append(btn('Ouvrir à la page ' + it.page, '', () => openPdf(it), 'primary'), btn('Autre page du même PDF', '', () => { duplicateSelection(); }));
@@ -2454,7 +2461,8 @@ function sheetEval(sh){
     while (i < src.length){
       if (/\s/.test(src[i])){ i++; continue; }
       const rest = src.slice(i); let m;
-      if ((m = /^\d+(?:[.,]\d+)?(?:e[-+]?\d+)?/i.exec(rest))) T.push({ t: 'n', v: parseFloat(m[0].replace(',', '.')) });
+      if ((m = /^#REF!?/i.exec(rest))) err('#REF');
+      else if ((m = /^\d+(?:[.,]\d+)?(?:e[-+]?\d+)?/i.exec(rest))) T.push({ t: 'n', v: parseFloat(m[0].replace(',', '.')) });
       else if ((m = /^\$?([A-Za-z])\$?(\d+)(?::\$?([A-Za-z])\$?(\d+))?(?![A-Za-z0-9(])/.exec(rest))) T.push({ t: 'r', a: m[1] + m[2], b: m[3] ? m[3] + m[4] : null });
       else if ((m = /^[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ_0-9.]*/.exec(rest))) T.push({ t: 'f', v: m[0].toUpperCase() });
       else if ((m = /^"([^"]*)"/.exec(rest))) T.push({ t: 's', v: m[1] });
@@ -2534,10 +2542,12 @@ function renderSheet(it, body, isEd){
   const sh = it.sheet, ev = sheetEval(sh), s = it.style || {};
   const cc = curCell(), on = cc && cc.it === it ? cc.cell : null, ed = isEd && editing.cell;
   const cols = Array.from({ length: sh.cols }, (_, c) => c);
-  let html = `<div class="sheet" style="font-size:${+s.fontSize || 13}px"><div class="shbar">${SHEET_ICON}<span>${esc(sh.title || tx('Tableau (tableur)'))}</span></div><div class="shwrap"><table>` +
-    `<colgroup><col class="rh">${cols.map(() => '<col>').join('')}</colgroup><thead><tr><th></th>${cols.map(c => `<th>${colName(c)}</th>`).join('')}</tr></thead><tbody>`;
+  const ops = sel.size === 1 && sel.has(it.id) && !playersView
+    ? `<span class="shops"><button type="button" data-shop="addRowEnd" title="${esc(tx('Ajouter une ligne en bas'))}">${esc(tx('+ Ligne'))}</button><button type="button" data-shop="addColEnd" title="${esc(tx('Ajouter une colonne à droite'))}">${esc(tx('+ Colonne'))}</button></span>` : '';
+  let html = `<div class="sheet" style="font-size:${+s.fontSize || 13}px"><div class="shbar">${SHEET_ICON}<span>${esc(sh.title || tx('Tableau (tableur)'))}</span>${ops}</div><div class="shwrap"><table>` +
+    `<colgroup><col class="rh">${cols.map(() => '<col>').join('')}</colgroup><thead><tr><th></th>${cols.map(c => `<th data-shc="${c}">${colName(c)}</th>`).join('')}</tr></thead><tbody>`;
   for (let r = 0; r < sh.rows; r++){
-    html += `<tr${sh.head && r === 0 ? ' class="hd"' : ''}><th>${r + 1}</th>`;
+    html += `<tr${sh.head && r === 0 ? ' class="hd"' : ''}><th data-shr="${r}">${r + 1}</th>`;
     for (const c of cols){
       const ref = cellRef(c, r), d = ev(ref);
       html += `<td data-cell="${ref}" class="${d.num ? 'n' : ''}${d.err ? ' er' : ''}${on === ref ? ' on' : ''}"${d.f ? ` title="${esc(sh.cells[ref])}"` : ''}>${ed === ref ? '<input class="cedit" spellcheck="false" autocomplete="off">' : esc(d.text)}</td>`;
@@ -2546,6 +2556,56 @@ function renderSheet(it, body, isEd){
   }
   body.innerHTML = html + '</tbody></table></div></div>';
   const inp = ed && body.querySelector('.cedit'); if (inp) hookCellEditor(inp, it, ed);
+}
+// Insérer (n = 1, avant l'indice at) ou supprimer (n = -1, l'indice at) une ligne (ax = 1) ou une colonne (ax = 0).
+// Les cases suivantes sont décalées et les formules suivent : =A5 devient =A6 ; une case supprimée devient #REF!.
+function sheetShift(sh, ax, at, n){
+  const mv = i => i < at ? i : n > 0 ? i + 1 : i === at ? null : i - 1;
+  const cells = {};
+  for (const [ref, v] of Object.entries(sh.cells || {})){
+    const rc = parseRef(ref); if (!rc) continue;
+    const k = mv(rc[ax]); if (k == null) continue;
+    rc[ax] = k; cells[cellRef(rc[0], rc[1])] = v;
+  }
+  // références dans les formules (hors texte entre guillemets)
+  const fix = f => f.split(/("[^"]*")/).map((part, i) => i % 2 ? part : part.replace(/(\$?)([A-Za-z])(\$?)(\d+)(?::(\$?)([A-Za-z])(\$?)(\d+))?(?![A-Za-z0-9(])/g, (all, d1, c1, d2, r1, d3, c2, d4, r2, off, str) => {
+    if (off > 0 && /[A-Za-zÀ-ÿ_]/.test(str[off - 1])) return all;   // fin d'un nom de fonction (ex. LOG10)
+    const put = (d, c, dd, r, idx) => {
+      let col = c.toUpperCase().charCodeAt(0) - 65, row = +r - 1;
+      if (ax === 0) col = idx; else row = idx;
+      return d + String.fromCharCode(65 + col) + dd + (row + 1);
+    };
+    const A = [c1.toUpperCase().charCodeAt(0) - 65, +r1 - 1];
+    if (!c2){ const k = mv(A[ax]); return k == null || (ax === 0 && k > 25) ? '#REF!' : put(d1, c1, d2, r1, k); }
+    const B = [c2.toUpperCase().charCodeAt(0) - 65, +r2 - 1];
+    let lo = Math.min(A[ax], B[ax]), hi = Math.max(A[ax], B[ax]);
+    if (n > 0){ if (lo >= at) lo++; if (hi >= at) hi++; }
+    else { if (lo === at && hi === at) return '#REF!'; if (lo > at) lo--; if (hi >= at) hi--; }
+    if (ax === 0){ if (lo > 25) return '#REF!'; hi = Math.min(hi, 25); }
+    const loFirst = A[ax] <= B[ax];
+    return put(d1, c1, d2, r1, loFirst ? lo : hi) + ':' + put(d3, c2, d4, r2, loFirst ? hi : lo);
+  })).join('');
+  for (const ref in cells){ const v = cells[ref]; if (String(v).startsWith('=')) cells[ref] = '=' + fix(String(v).slice(1)); }
+  sh.cells = cells;
+  if (ax === 1) sh.rows += n; else sh.cols += n;
+}
+// action sur la ligne ou la colonne de la case sélectionnée (ou en fin de tableau) ; le bloc s'agrandit ou rétrécit d'autant
+function sheetOp(it, op){
+  const sh = it.sheet, cc = curCell(), cur = cc && cc.it === it ? parseRef(cc.cell) : null;
+  const ax = /row/i.test(op) ? 1 : 0, n = op.startsWith('del') ? -1 : 1;
+  const count = ax ? sh.rows : sh.cols, max = ax ? SHEET_MAX.rows : SHEET_MAX.cols;
+  if (n > 0 && count >= max){ toast(tx(ax ? 'Pas plus de {n} lignes' : 'Pas plus de {n} colonnes', { n: max })); return; }
+  if (n < 0 && count <= 1) return;
+  const at = op === 'addRowEnd' ? sh.rows : op === 'addColEnd' ? sh.cols : !cur ? (n > 0 ? count : count - 1) : cur[ax] + (op === 'addRowBelow' || op === 'addColRight' ? 1 : 0);
+  const el = itemEls.get(it.id), tr = el && el.querySelector('.sheet tbody tr'), rh = el && el.querySelector('.sheet col.rh');
+  const rowH = tr ? tr.getBoundingClientRect().height / view.z : Math.round((+(it.style || {}).fontSize || 13) * 1.95) + 1;
+  const colW = (it.w - (rh ? rh.getBoundingClientRect().width / view.z : 34)) / sh.cols;
+  mutate(() => {
+    sheetShift(sh, ax, at, n);
+    if (ax) it.h = Math.max(60, Math.round(it.h + n * rowH)); else it.w = Math.max(120, Math.round(it.w + n * colW));
+    if (cur){ const c = cur.slice(); if (n > 0 && c[ax] >= at) c[ax]++; c[ax] = clamp(c[ax], 0, (ax ? sh.rows : sh.cols) - 1); selCell = { id: it.id, cell: cellRef(c[0], c[1]) }; }
+  });
+  renderPanel(true);
 }
 function setCell(sh, ref, v){ if (String(v).trim() === '') delete sh.cells[ref]; else sh.cells[ref] = String(v); }
 function hookCellEditor(inp, it, ref){
@@ -2594,6 +2654,11 @@ function panelSheet(it){
     row(b, null, inp, true);
     if (String(sh.cells[cc.cell] ?? '').startsWith('=')){ const r = h('p', 'hint keep'); r.textContent = tx('Résultat : {valeur}', { valeur: sheetEval(sh)(cc.cell).text }); b.append(r); }
   } else { const p = h('p', 'hint keep'); p.textContent = 'Cliquez sur une case pour la sélectionner, double-cliquez ou tapez pour la remplir.'; b.append(p); }
+  const lc = sec('Lignes et colonnes');
+  const op = (label, o) => btn(label, '', () => sheetOp(it, o));
+  const b1 = h('div', 'btns'); b1.append(op('Ligne au-dessus', 'addRowAbove'), op('Ligne en dessous', 'addRowBelow'), op('Supprimer la ligne', 'delRow')); lc.append(b1);
+  const b2 = h('div', 'btns'); b2.append(op('Colonne à gauche', 'addColLeft'), op('Colonne à droite', 'addColRight'), op('Supprimer la colonne', 'delCol')); lc.append(b2);
+  const hint = h('p', 'hint keep'); hint.textContent = cc ? tx('Par rapport à la case {ref}. Les formules suivent le décalage.', { ref: cc.cell }) : 'Sans case sélectionnée : en fin de tableau. Les formules suivent le décalage.'; lc.append(hint);
   const c = sec('Dimensions');
   numCtl(c, 'Lignes', [it], 'sheet.rows', 1, SHEET_MAX.rows, 1);
   numCtl(c, 'Colonnes', [it], 'sheet.cols', 1, SHEET_MAX.cols, 1);
@@ -2601,7 +2666,7 @@ function panelSheet(it){
   rangeCtl(c, 'Texte', [it], 'style.fontSize', 9, 28, 1, 'px');
   const d = sec('Formules');
   const p = h('p', 'hint');
-  p.innerHTML = tx('Une formule commence par <b>=</b> : <code>=B2*3</code>, <code>=(A1+A2)/2</code>, <code>=SOMME(B2:B8)</code>.<br>Fonctions : SOMME, MOYENNE, MIN, MAX, NB, PRODUIT, ARRONDI(x;n), ABS, RACINE, ENT, SI(test;oui;non). Séparez les arguments par <b>;</b>.<br>Clavier : flèches et Tab pour se déplacer, Entrée ou une lettre pour écrire, Suppr pour vider. ⌘V colle un tableau copié depuis Excel ou Numbers.');
+  p.innerHTML = tx('Une formule commence par <b>=</b> : <code>=A1+B1</code>, <code>=A2-B2</code>, <code>=B2*3</code>, <code>=(A1+A2)/2</code>, <code>=SOMME(B2:B8)</code>. Pendant la saisie d’une formule, cliquez une case pour insérer sa référence.<br>Fonctions : SOMME, MOYENNE, MIN, MAX, NB, PRODUIT, ARRONDI(x;n), ABS, RACINE, ENT, SI(test;oui;non). Séparez les arguments par <b>;</b>.<br>Clavier : flèches et Tab pour se déplacer, Entrée ou une lettre pour écrire, Suppr pour vider. ⌘V colle un tableau copié depuis Excel ou Numbers.');
   d.append(p);
 }
 
@@ -2730,6 +2795,15 @@ function askDeleteTab(id){
     <div class="btns" style="justify-content:flex-end"><button class="btn" id="tdNo">Garder l’onglet</button><button class="btn danger" id="tdYes">Supprimer l’onglet</button></div>`);
   m.querySelector('#tdNo').onclick = closeModal;
   m.querySelector('#tdYes').onclick = () => { closeModal(); deleteTab(id); };
+}
+function popMenu(acts, x, y){
+  closeTabMenu();
+  const m = h('div', 'bar'); m.id = 'tabMenu';
+  acts.forEach(([l, f, c]) => { const b = h('button', c || '', l); b.type = 'button'; b.onclick = () => { closeTabMenu(); f(); }; m.append(b); });
+  $('#app').append(m);
+  const r = m.getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px'; m.style.top = Math.max(8, Math.min(y, innerHeight - r.height - 8)) + 'px';
+  setTimeout(() => addEventListener('pointerdown', tabMenuOut, true), 0);
 }
 function closeTabMenu(){ const m = $('#tabMenu'); if (m) m.remove(); removeEventListener('pointerdown', tabMenuOut, true); }
 function tabMenuOut(e){ if (!e.target.closest('#tabMenu')) closeTabMenu(); }
@@ -3892,7 +3966,23 @@ function findLinkTarget(e, d){
   if (id === d.fixed.id && a === d.fixed.a) return null;
   return { id, a };
 }
+// saisie d'une formule dans une case : un clic sur une autre case du même tableau insère sa référence
+function formulaPick(e){
+  const inp = editing && editing.kind === 'cell' && document.querySelector('#vp .cedit');
+  if (!inp || e.button !== 0 || !inp.value.trim().startsWith('=')) return false;
+  const td = e.target.closest('td[data-cell]'), itEl = td && td.closest('.item');
+  if (!td || !itEl || itEl.dataset.id !== editing.id || td.dataset.cell === editing.cell) return false;
+  e.preventDefault();
+  const a = inp.selectionStart ?? inp.value.length, b = inp.selectionEnd ?? a;
+  inp.setRangeText(td.dataset.cell, a, b, 'end'); inp.focus();
+  td.classList.add('ref'); setTimeout(() => td.classList.remove('ref'), 600);
+  return true;
+}
+vp.addEventListener('mousedown', e => { const inp = editing && editing.kind === 'cell' && document.querySelector('#vp .cedit'); if (inp && inp.value.trim().startsWith('=') && e.target.closest('td[data-cell]')) e.preventDefault(); }, true);
+vp.addEventListener('click', e => { const b = e.target.closest('[data-shop]'), el = b && b.closest('.item'); const it = el && byId(el.dataset.id); if (it && it.type === 'sheet'){ e.stopPropagation(); sheetOp(it, b.dataset.shop); } });
 function onDown(e){
+  if (formulaPick(e)) return;
+  if (e.button === 2 && e.target.closest('.sheet th[data-shr], .sheet th[data-shc]')) return;   // menu des en-têtes du tableur
   if (e.target.closest('textarea,input,select,button')) return;
   const media = e.target.closest('.vmed');
   if (media && e.button === 0 && !spaceDown && tool !== 'hand'){   // commandes du lecteur : sélectionner sans déplacer
@@ -4255,6 +4345,19 @@ window.addEventListener('pointermove', onMove);
 window.addEventListener('pointerup', onUp);
 window.addEventListener('pointercancel', onUp);
 vp.addEventListener('contextmenu', e => { if (!e.target.closest('textarea,input')) e.preventDefault(); });
+// tableur : clic droit sur l'en-tête d'une ligne (1, 2…) ou d'une colonne (A, B…) -> insérer ou supprimer
+vp.addEventListener('contextmenu', e => {
+  const th = e.target.closest('.sheet th[data-shr], .sheet th[data-shc]'), el = th && th.closest('.item'), it = el && byId(el.dataset.id);
+  if (!it || it.type !== 'sheet' || playersView) return;
+  const isRow = th.dataset.shr != null, k = +(isRow ? th.dataset.shr : th.dataset.shc), sh = it.sheet;
+  const p = selCell && selCell.id === it.id && parseRef(selCell.cell) || [0, 0];
+  sel = new Set([it.id]); selEvent = null; selCell = { id: it.id, cell: isRow ? cellRef(p[0], k) : cellRef(k, p[1]) };
+  selectionChanged(); renderPanel(true);
+  const acts = isRow
+    ? [[tx('Ligne au-dessus'), 'addRowAbove'], [tx('Ligne en dessous'), 'addRowBelow'], ...(sh.rows > 1 ? [[tx('Supprimer la ligne {n}', { n: k + 1 }), 'delRow', 'danger']] : [])]
+    : [[tx('Colonne à gauche'), 'addColLeft'], [tx('Colonne à droite'), 'addColRight'], ...(sh.cols > 1 ? [[tx('Supprimer la colonne {n}', { n: colName(k) }), 'delCol', 'danger']] : [])];
+  popMenu(acts.map(([l, o, c]) => [l, () => sheetOp(it, o), c]), e.clientX, e.clientY);
+});
 
 vp.addEventListener('dblclick', e => {
   if (fogDraw){ finishFogPoly(); return; }
@@ -4804,7 +4907,7 @@ function togglePanel(force){ prefs.ui.collapsed = force ?? !prefs.ui.collapsed; 
 /* ---------------- joueurs : serveur local, dévoilement, messages ---------------- */
 // L'app sert aux joueurs (http://<IP>:<port>) une vue en lecture seule des blocs texte et image dévoilés (œil),
 // et relaie le chat. Les messages entre joueurs ne remontent jamais jusqu'ici.
-const REVEALABLE = { text: 1, image: 1, map: 1, video: 1, sheet: 1 };
+const REVEALABLE = { text: 1, image: 1, map: 1, video: 1, sheet: 1, pdf: 1 };
 const TOKB_FREE = '<svg class="e-off" viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M7 21h10M9 21l1.5-9h3L15 21"/></svg>';
 const TOKB_LOCK = '<svg class="e-on" viewBox="0 0 24 24"><circle cx="9" cy="6" r="3"/><path d="M4 21h9M6 21l1.5-9h3L12 21"/><rect x="14" y="14" width="8" height="7" rx="1.5"/><path d="M15.8 14v-1.8a2.2 2.2 0 0 1 4.4 0V14"/></svg>';
 const EYE_ON = '<svg class="e-on" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -4852,6 +4955,7 @@ function publishBoard(force){
       if (i.type === 'text') return { ...base, md: i.md || '', style: { bg: s.bg ?? null, color: s.color ?? null, fontSize: textSize(s), headSize: boardHeadSize(), border: s.border !== false, font: textFont(s) || null, headFont: headFont(s) || null, opacity: s.opacity ?? 1 } };
       if (i.type === 'sheet') return { ...base, title: i.sheet.title || '', head: !!i.sheet.head, fontSize: +s.fontSize || 13, grid: sheetGrid(i.sheet), style: { opacity: s.opacity ?? 1 } };
       if (i.type === 'video') return { ...base, title: i.title || '', src: file(i.file), url: i.file ? null : (i.url || null), play: i.play || null };
+      if (i.type === 'pdf') return { ...base, title: i.title || 'PDF', src: file(i.file), page: i.page || 1, pages: i.pages || 1 };   // les joueurs reçoivent la page en image
       if (i.type === 'map') return { ...base, src: file(i.asset), nw: i.nw || 0, nh: i.nh || 0, grid: i.grid, move: i.playersMove !== false, tokens: (i.tokens || []).filter(t => t.npc ? npcBy(t.npc) && !t.hid && !fogHidden(i, ...tokFrac(i, mapGeo(i), t)) : rosterBy(t.pid))
           .map(t => { if (!t.npc) return t; const n = npcBy(t.npc); return { npc: 1, k: t.k, c: t.c, r: t.r, name: n.name || 'PNJ', num: npcNum(i, t), color: npcColor(n), img: file(n.img) }; }),
         fogAll: !!(i.fog && i.fog.length), fog: (i.fog || []).filter(z => z.seen).map(z => z.k === 'poly' ? { k: 'poly', pts: z.pts } : { k: z.k, x: z.x, y: z.y, w: z.w, h: z.h }) };
@@ -4859,7 +4963,7 @@ function publishBoard(force){
     });
     const faces = fontFaces.map(f => ({ family: f.family, file: f.file, weight: f.weight, style: f.style }));
     const data = JSON.stringify({ bg: prefs.bg, grid: GRID, items, faces, lang: I18N.lang });
-    const files = [...items.filter(i => i.src).map(i => i.src), ...roster.map(p => p.token && file(p.token.img)).filter(Boolean), ...(S.npcs || []).map(n => file(n.img)).filter(Boolean), ...faces.map(f => f.file)];
+    const files = [...items.filter(i => i.src).map(i => i.type === 'pdf' ? i.src + '#' + i.page : i.src), ...roster.map(p => p.token && file(p.token.img)).filter(Boolean), ...(S.npcs || []).map(n => file(n.img)).filter(Boolean), ...faces.map(f => f.file)];
     if (data + files.join() === lastPub) return;
     lastPub = data + files.join();
     NATIVE.postMessage({ cmd: 'publish', data, assets: files });
@@ -5150,8 +5254,11 @@ const fmtDur = s => { s = Math.max(0, Math.round(+s || 0)); return Math.floor(s 
 const NORM_DB = -18;
 const normGain = k => AD().norm && AU[k].loud != null ? Math.min(1, Math.pow(10, (NORM_DB - AU[k].loud) / 20)) : 1;
 // crossfader à puissance constante : 0 = A seule, 1 = B seule ; × volume général et normalisation
+// platine entendue : en lecture, et le crossfader, son volume et le volume général ne la coupent pas
+const onAir = k => AU[k].st === 'play' && gainOf(k) > .01;
+function markOnAir(){ for (const k of ['A', 'B']) document.querySelectorAll(`[data-dkbox="${k}"]`).forEach(e => e.classList.toggle('onair', onAir(k))); }
 const gainOf = k => AU[k].vol * AD().master * normGain(k) * (k === 'A' ? Math.cos(AU.xf * Math.PI / 2) : Math.sin(AU.xf * Math.PI / 2));
-const sendVols = () => ['A', 'B'].forEach(k => audioCmd({ op: 'vol', key: k, vol: gainOf(k) }));
+const sendVols = () => { ['A', 'B'].forEach(k => audioCmd({ op: 'vol', key: k, vol: gainOf(k) })); markOnAir(); };
 // continuité : en boucle, le morceau se relance en fondu sous sa propre fin
 const contOf = () => AD().cont ? clamp(+AD().contDur || 4, 1, 20) : 0;
 const sendLoop = k => audioCmd({ op: 'loop', key: k, loop: AU[k].loop, cont: contOf() });
@@ -5249,7 +5356,7 @@ const ctlHTML = (k, live) => `<div class="dk-ctl">
     </div>`;
 function deckHTML(k){
   const d = AU[k], live = d.st === 'play';
-  return `<div class="deck${live ? ' live' : ''}">
+  return `<div class="deck${live ? ' live' : ''}${onAir(k) ? ' onair' : ''}" data-dkbox="${k}">
     <div class="dk-top"><span class="dk-id">${k}</span><span translate="no" class="dk-title${d.file ? '' : ' empty'}" title="${esc(d.title)}">${d.file ? esc(d.title) : tx('Platine vide')}</span><span class="dk-time" id="dk${k}t">${fmtDur(d.t)} / ${fmtDur(d.d)}</span></div>
     <input type="range" class="seek" id="dk${k}s" data-seek="${k}" min="0" max="${d.d || 1}" step="0.1" value="${d.t}" ${d.file ? '' : 'disabled'} aria-label="Position dans le morceau">
     ${ctlHTML(k, live)}</div>`;
@@ -5259,7 +5366,7 @@ const RING_C = 2 * Math.PI * 52;
 const ringOff = d => -RING_C * (d.d ? Math.min(1, d.t / d.d) : 0);
 function consDeckHTML(k){
   const d = AU[k], live = d.st === 'play', pl = plById(d.pl);
-  return `<div class="csd cs${k}${live ? ' live' : ''}">
+  return `<div class="csd cs${k}${live ? ' live' : ''}${onAir(k) ? ' onair' : ''}" data-dkbox="${k}">
     <div class="csd-top"><span class="dk-id">${k}</span><span translate="no" class="dk-title${d.file ? '' : ' empty'}" title="${esc(d.title)}">${d.file ? esc(d.title) : tx('Platine vide')}</span></div>
     <div class="ring${d.file ? '' : ' off'}" data-ring="${k}" title="${d.file ? 'Anneau : cliquer pour se placer dans le morceau · centre : lecture / pause' : tx('Platine vide : jouez un morceau de la playlist {k}', { k })}">
       <svg viewBox="0 0 120 120"><circle class="rbg" cx="60" cy="60" r="52"/><circle class="rfg" id="rg${k}" cx="60" cy="60" r="52" transform="rotate(-90 60 60)" stroke-dasharray="${RING_C}" stroke-dashoffset="${ringOff(d)}"/></svg>
