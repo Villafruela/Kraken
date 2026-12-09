@@ -4702,11 +4702,7 @@ function modal(html){
   $('#app').append(m); return m;
 }
 function closeModal(){ const m = $('.modal'); if (m) m.remove(); }
-function nativeExport(){
-  NATIVE.postMessage({ cmd: 'export', name: 'kraken-' + new Date().toISOString().slice(0, 10) + '.json', data: JSON.stringify(boardData()) });
-}
 function openExport(){
-  if (NATIVE){ nativeExport(); return; }
   const json = JSON.stringify(boardData());
   const kb = Math.round(json.length / 1024);
   const m = modal(`<h2>Exporter le tableau</h2><p>${tx('Le fichier .json contient tout : blocs, connexions, timelines et images ({ko} Ko). Rouvrez-le avec « Ouvrir » ou en le glissant sur le canevas.', { ko: kb })}</p>
