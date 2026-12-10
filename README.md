@@ -176,12 +176,17 @@ Pour certifier que le fichier téléchargé est bien celui publié ici, comparez
 |---|---|---|
 | `Kraken_1.3.1_amd64.deb` | x86_64 | `31ada391594f89f6517081d6cf4bd54167f02233416655af5c7544e6158a4f75` |
 | `Kraken-1.3.1-1.x86_64.rpm` | x86_64 | `7f9e033878fde3340af163df04d17e48d06a9860f884d6df12f05bbfe2fda0d6` |
+| `Kraken_1.3.1_aarch64.AppImage` | ARM64 | `6f61c9fc4789c84e923715dff41b6531df62e2eb2b74b4b30e0c47c6115c2645` |
+| `Kraken_1.3.1_arm64.deb` | ARM64 | `c02fb2364b70745c9329ccde936b0dbc83bd6f96417b0ed05a5bcee485f2ff6f` |
+| `Kraken-1.3.1-1.aarch64.rpm` | ARM64 | `59d3bc597ca748a93d9b6cfaa5eec37b5154535b6c8e0c61f7d7fda41225866c` |
+| `Kraken_1.3.1_macOS_universal.zip` |  | `0af5fcfec93ad57a5ba6d25ff2e3ffec0142ba7a20415591e7fa0b988353ab06` |
 
 Exécutable installé par le paquet .deb (pour vérifier une installation existante) :
 
 | Architecture | Exécutable | SHA-256 |
 |---|---|---|
 | x86_64 | `/usr/bin/kraken` | `d240bdf1912d2e5dc71118650a9d497c8c21cc37239016ca9a6fcb498423d27a` |
+| ARM64 | `/usr/bin/kraken` | `fb975fc16b45c1567c613d333bf11ad87457068fc08e42b6c62adcd63d608c4b` |
 
 <!-- EMPREINTES:FIN -->
 
