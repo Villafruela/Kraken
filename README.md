@@ -121,11 +121,11 @@ vérifiez son empreinte (<a href="#empreintes-sha-256">ci-dessous</a>), puis :
 
 | Système | Fichier | Installation |
 |---|---|---|
-| Debian, Ubuntu, Mint (x86_64) | `Kraken_1.2.0_amd64.deb` | `sudo apt install ./Kraken_1.2.0_amd64.deb` |
-| Fedora, openSUSE (x86_64) | `Kraken-1.2.0-1.x86_64.rpm` | `sudo dnf install ./Kraken-1.2.0-1.x86_64.rpm` |
-| Debian, Ubuntu (ARM64) | `Kraken_1.2.0_arm64.deb` | `sudo apt install ./Kraken_1.2.0_arm64.deb` |
-| Fedora (ARM64) | `Kraken-1.2.0-1.aarch64.rpm` | `sudo dnf install ./Kraken-1.2.0-1.aarch64.rpm` |
-| Toute distribution (ARM64) | `Kraken_1.2.0_aarch64.AppImage` | `chmod +x Kraken_1.2.0_aarch64.AppImage && ./Kraken_1.2.0_aarch64.AppImage` |
+| Debian, Ubuntu, Mint (x86_64) | `Kraken_1.3.0_amd64.deb` | `sudo apt install ./Kraken_1.3.0_amd64.deb` |
+| Fedora, openSUSE (x86_64) | `Kraken-1.3.0-1.x86_64.rpm` | `sudo dnf install ./Kraken-1.3.0-1.x86_64.rpm` |
+| Debian, Ubuntu (ARM64) | `Kraken_1.3.0_arm64.deb` | `sudo apt install ./Kraken_1.3.0_arm64.deb` |
+| Fedora (ARM64) | `Kraken-1.3.0-1.aarch64.rpm` | `sudo dnf install ./Kraken-1.3.0-1.aarch64.rpm` |
+| Toute distribution (ARM64) | `Kraken_1.3.0_aarch64.AppImage` | `chmod +x Kraken_1.3.0_aarch64.AppImage && ./Kraken_1.3.0_aarch64.AppImage` |
 
 Paquets compilés sur Ubuntu 22.04 (glibc 2.35) : ils fonctionnent sur Ubuntu 22.04+, Debian 12,
 Fedora 36+, Mint 21 et suivantes.
