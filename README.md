@@ -4,11 +4,13 @@
 
 # Kraken
 
+<img src="assets/capture.png" alt="Capture d’écran de Kraken : un scénario Shadowdark préparé sur le tableau" width="100%" />
+
 <p><b>La table du maître de jeu, sans bords.</b><br />
 Préparez la partie sur un tableau infini, puis dévoilez-la à vos joueurs sur le réseau local.</p>
 
 <p>
-<a href="../../releases/latest"><b>Télécharger pour Linux</b></a> ·
+<a href="../../releases/latest"><b>Télécharger pour Linux et macOS</b></a> ·
 <a href="#points-forts">Points forts</a> ·
 <a href="#installation">Installation</a> ·
 <a href="#empreintes-sha-256">Empreintes SHA-256</a> ·
@@ -17,6 +19,7 @@ Préparez la partie sur un tableau infini, puis dévoilez-la à vos joueurs sur 
 
 <p>
 <img alt="Linux x86_64 et ARM64" src="https://img.shields.io/badge/Linux-x86__64%20%7C%20ARM64-2b6cb0" />
+<img alt="macOS 12+ universel" src="https://img.shields.io/badge/macOS-12%2B%20universel-2b6cb0" />
 <img alt="AppImage, deb, rpm" src="https://img.shields.io/badge/paquets-AppImage%20%C2%B7%20deb%20%C2%B7%20rpm-4a5568" />
 <img alt="Licence GPL v3" src="https://img.shields.io/badge/licence-GPL%20v3-2f855a" />
 <img alt="Langues" src="https://img.shields.io/badge/interface-FR%20%C2%B7%20EN%20%C2%B7%20ES-805ad5" />
@@ -121,16 +124,30 @@ vérifiez son empreinte (<a href="#empreintes-sha-256">ci-dessous</a>), puis :
 
 | Système | Fichier | Installation |
 |---|---|---|
-| Debian, Ubuntu, Mint (x86_64) | `Kraken_1.3.0_amd64.deb` | `sudo apt install ./Kraken_1.3.0_amd64.deb` |
-| Fedora, openSUSE (x86_64) | `Kraken-1.3.0-1.x86_64.rpm` | `sudo dnf install ./Kraken-1.3.0-1.x86_64.rpm` |
-| Debian, Ubuntu (ARM64) | `Kraken_1.3.0_arm64.deb` | `sudo apt install ./Kraken_1.3.0_arm64.deb` |
-| Fedora (ARM64) | `Kraken-1.3.0-1.aarch64.rpm` | `sudo dnf install ./Kraken-1.3.0-1.aarch64.rpm` |
-| Toute distribution (ARM64) | `Kraken_1.3.0_aarch64.AppImage` | `chmod +x Kraken_1.3.0_aarch64.AppImage && ./Kraken_1.3.0_aarch64.AppImage` |
+| macOS 12+ (Apple Silicon et Intel) | `Kraken_1.3.1_macOS_universal.zip` | décompresser, glisser Kraken dans Applications |
+| Debian, Ubuntu, Mint (x86_64) | `Kraken_1.3.1_amd64.deb` | `sudo apt install ./Kraken_1.3.1_amd64.deb` |
+| Fedora, openSUSE (x86_64) | `Kraken-1.3.1-1.x86_64.rpm` | `sudo dnf install ./Kraken-1.3.1-1.x86_64.rpm` |
+| Debian, Ubuntu (ARM64) | `Kraken_1.3.1_arm64.deb` | `sudo apt install ./Kraken_1.3.1_arm64.deb` |
+| Fedora (ARM64) | `Kraken-1.3.1-1.aarch64.rpm` | `sudo dnf install ./Kraken-1.3.1-1.aarch64.rpm` |
+| Toute distribution (ARM64) | `Kraken_1.3.1_aarch64.AppImage` | `chmod +x Kraken_1.3.1_aarch64.AppImage && ./Kraken_1.3.1_aarch64.AppImage` |
 
 Paquets compilés sur Ubuntu 22.04 (glibc 2.35) : ils fonctionnent sur Ubuntu 22.04+, Debian 12,
 Fedora 36+, Mint 21 et suivantes.
 
-**Outils utilisés par Kraken** : `poppler-utils` (aperçus et pages des PDF), greffons GStreamer
+<details>
+<summary><b>macOS : « Kraken ne peut pas être ouvert car le développeur ne peut pas être vérifié »</b></summary>
+
+L'application n'est pas signée par un compte développeur Apple. Après avoir vérifié son empreinte
+(ci-dessous), autorisez-la une fois :
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Kraken.app
+```
+
+ou bien : clic droit sur l'application › <i>Ouvrir</i>.
+</details>
+
+**Outils utilisés par Kraken sous Linux** : `poppler-utils` (aperçus et pages des PDF), greffons GStreamer
 `good` et `libav` (lecture vidéo), `ffmpeg` (conversion des vidéos dans un format lisible partout)
 et `xdg-desktop-portal` (capture d'une zone de l'écran). Le .deb installe poppler et GStreamer ;
 le .rpm installe poppler. Ajoutez le reste si besoin :
@@ -157,18 +174,19 @@ Pour certifier que le fichier téléchargé est bien celui publié ici, comparez
 
 | Fichier | Architecture | SHA-256 |
 |---|---|---|
-| `Kraken_1.2.0_amd64.deb` | x86_64 | `72dfe5937b9f51db94d85cdf5b2e72d1e9ddf196d236eec104df249888987822` |
-| `Kraken-1.2.0-1.x86_64.rpm` | x86_64 | `9bc3ed84c7b85663371c6d298387325e704c84b73b8c3bf620c27ee6d7c6e0c4` |
-| `Kraken_1.2.0_aarch64.AppImage` | ARM64 | `4736ec6b3403bb36bbf7537f13e2bb8ddca24d3672bf4c6b255e7c2b2b760fda` |
-| `Kraken_1.2.0_arm64.deb` | ARM64 | `5fd5899a58291993b97ecfb96fb0a7040ec1a298605ad70ea939d600e62b0966` |
-| `Kraken-1.2.0-1.aarch64.rpm` | ARM64 | `0f5d8aa1af9ef21bbbdf9645d19da26299602db5c165be9c8fe6a6173c56fc03` |
+| `Kraken_1.3.0_amd64.deb` | x86_64 | `10b37d124e26fc3c17f965a1a4e8d00a6a7e0d4e0dcbdb388b26c0550d230e60` |
+| `Kraken-1.3.0-1.x86_64.rpm` | x86_64 | `94a57c0cb8f6747ef6ef84436bc259a255ed6aea15a11b46d03b3efa304daa15` |
+| `Kraken_1.3.0_aarch64.AppImage` | ARM64 | `7163dd919734748b5342d791f79767428edf4e68736d2a48f0f464f3d4de1407` |
+| `Kraken_1.3.0_arm64.deb` | ARM64 | `1f331ee240db942356bd80d2b5ccbd05d019c933d6fbab7be271a16d83704752` |
+| `Kraken-1.3.0-1.aarch64.rpm` | ARM64 | `a837dca2f26d34950a1f0d4e2a718fc955eaf94e2bc2198e338a6f26d010a675` |
+| `Kraken_1.3.0_macOS_universal.zip` |  | `ad3574a6446fb0db774567f34542507533b95f828a429a6c8a19d1e1ec0e3e89` |
 
 Exécutable installé par le paquet .deb (pour vérifier une installation existante) :
 
 | Architecture | Exécutable | SHA-256 |
 |---|---|---|
-| x86_64 | `/usr/bin/kraken` | `f248ebd8cb252aae82c44b91bad6051f17caa46ea5b25e6f4dad382744b06d49` |
-| ARM64 | `/usr/bin/kraken` | `ce7f2e0a6c7f0a69c5e4013b6eeee8e6adb6b5ef1c9af02effea8e889c976e46` |
+| x86_64 | `/usr/bin/kraken` | `ad0ba4ea86d677dd6b28e70fa7c0ef0b4a4a84b83a7e7f59517b651645a3abf7` |
+| ARM64 | `/usr/bin/kraken` | `f42cb9bdeebbb6e8b85225b2a36f5ccb91c188b4921f2a66610610034e3a3e5b` |
 
 <!-- EMPREINTES:FIN -->
 

@@ -424,6 +424,20 @@ impl PlayerServer {
             ("GET", "/i18n.js") => serve_static(&mut c, "i18n.js", "no-store", ""),
             ("GET", p) if p.starts_with("/a/") => {
                 let name = &p[3..];
+                // page d'un PDF montrée par le MJ : servie en image, et seulement cette page (« fichier.pdf#page » dans
+                // allowed) ; le PDF lui-même n'est jamais servi
+                if name.to_lowercase().ends_with(".pdf") {
+                    if let Some(pg) = query.get("p").and_then(|v| v.parse::<i64>().ok()) {
+                        let w = query.get("w").and_then(|v| v.parse::<i64>().ok()).unwrap_or(1400).clamp(200, 1600);
+                        let ok = self.st.lock().unwrap().allowed.contains(&format!("{name}#{pg}"));
+                        let png = if ok { self.core().and_then(|core| crate::media::pdf_thumb(&core, name, pg, w)) } else { None };
+                        match png {
+                            Some(png) => respond(&mut c, "200 OK", "image/png", &png, "private, max-age=86400", ""),
+                            None => respond(&mut c, "404 Not Found", "text/plain", b"", "no-store", ""),
+                        }
+                        return;
+                    }
+                }
                 let allowed = self.st.lock().unwrap().allowed.contains(name);
                 let file = if allowed { self.core().and_then(|core| core.locate_asset(name)) } else { None };
                 let Some(file) = file else { respond(&mut c, "404 Not Found", "text/plain", b"", "no-store", ""); return };

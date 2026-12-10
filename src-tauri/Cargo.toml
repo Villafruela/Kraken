@@ -1,6 +1,6 @@
 [package]
 name = "kraken"
-version = "1.3.0"
+version = "1.3.1"
 description = "Kraken — tableau de jeu de rôle (version Linux)"
 edition = "2021"
 
